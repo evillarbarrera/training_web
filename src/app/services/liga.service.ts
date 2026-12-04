@@ -223,11 +223,32 @@ export class LigaService {
     }, { headers: this.getHeaders() });
   }
 
-  generarPlayoffs(categoriaId: number, numClasificados: number, directosCuartos: number = 4): Observable<any> {
-    return this.http.post(`${this.apiUrl}/generar_playoffs.php`, {
+  generarPlayoffs(
+    categoriaId: number,
+    numClasificados: number,
+    directosCuartos: number = 4,
+    partidosPersonalizados?: any[]
+  ): Observable<any> {
+    const payload: any = {
       categoria_id: categoriaId,
       num_clasificados: numClasificados,
       directos_cuartos: directosCuartos
+    };
+    if (partidosPersonalizados && partidosPersonalizados.length > 0) {
+      payload.partidos_personalizados = partidosPersonalizados;
+    }
+    return this.http.post(`${this.apiUrl}/generar_playoffs.php`, payload, { headers: this.getHeaders() });
+  }
+
+  actualizarParejasPartido(
+    partidoId: number,
+    pareja1Id: number | null,
+    pareja2Id: number | null
+  ): Observable<any> {
+    return this.http.post(`${this.apiUrl}/actualizar_parejas_partido.php`, {
+      partido_id: partidoId,
+      pareja1_id: pareja1Id,
+      pareja2_id: pareja2Id
     }, { headers: this.getHeaders() });
   }
 

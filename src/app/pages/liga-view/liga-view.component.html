@@ -1383,6 +1383,7 @@
                   </div>
 
                   <div class="bracket-match-actions">
+                    <button *ngIf="!modoSimulacionPlayoffs && m.estado !== 'Jugado' && m.estado !== 'Walkover'" class="btn-micro-action" (click)="abrirModalEditarContrincantes(m)" title="Modificar Contrincantes">👥</button>
                     <button class="btn-micro-action" (click)="abrirModalProgramar(m)" title="Programar Horario">📅</button>
                     <button class="btn-micro-action edit" (click)="abrirModalResultado(m)" title="Cargar / Editar Score">✏️ Score</button>
                   </div>
@@ -1425,6 +1426,7 @@
                   </div>
 
                   <div class="bracket-match-actions">
+                    <button *ngIf="!modoSimulacionPlayoffs && m.estado !== 'Jugado' && m.estado !== 'Walkover'" class="btn-micro-action" (click)="abrirModalEditarContrincantes(m)" title="Modificar Contrincantes">👥</button>
                     <button class="btn-micro-action" (click)="abrirModalProgramar(m)" title="Programar Horario">📅</button>
                     <button class="btn-micro-action edit" (click)="abrirModalResultado(m)" title="Cargar / Editar Score">✏️ Score</button>
                   </div>
@@ -1467,6 +1469,7 @@
                   </div>
 
                   <div class="bracket-match-actions">
+                    <button *ngIf="!modoSimulacionPlayoffs && m.estado !== 'Jugado' && m.estado !== 'Walkover'" class="btn-micro-action" (click)="abrirModalEditarContrincantes(m)" title="Modificar Contrincantes">👥</button>
                     <button class="btn-micro-action" (click)="abrirModalProgramar(m)" title="Programar Horario" [disabled]="!m.pareja1_id || !m.pareja2_id">📅</button>
                     <button class="btn-micro-action edit" (click)="abrirModalResultado(m)" title="Cargar / Editar Score" [disabled]="!m.pareja1_id || !m.pareja2_id">✏️ Score</button>
                   </div>
@@ -1507,6 +1510,7 @@
                   </div>
 
                   <div class="bracket-match-actions">
+                    <button *ngIf="!modoSimulacionPlayoffs && m.estado !== 'Jugado' && m.estado !== 'Walkover'" class="btn-micro-action" (click)="abrirModalEditarContrincantes(m)" title="Modificar Contrincantes">👥</button>
                     <button class="btn-micro-action" (click)="abrirModalProgramar(m)" title="Programar Horario" [disabled]="!m.pareja1_id || !m.pareja2_id">📅</button>
                     <button class="btn-micro-action edit" (click)="abrirModalResultado(m)" title="Cargar / Editar Score" [disabled]="!m.pareja1_id || !m.pareja2_id">✏️ Score</button>
                   </div>
@@ -1547,6 +1551,7 @@
                   </div>
 
                   <div class="bracket-match-actions">
+                    <button *ngIf="!modoSimulacionPlayoffs && m.estado !== 'Jugado' && m.estado !== 'Walkover'" class="btn-micro-action" (click)="abrirModalEditarContrincantes(m)" title="Modificar Contrincantes">👥</button>
                     <button class="btn-micro-action" (click)="abrirModalProgramar(m)" title="Programar Horario" [disabled]="!m.pareja1_id || !m.pareja2_id">📅</button>
                     <button class="btn-micro-action edit" (click)="abrirModalResultado(m)" title="Cargar / Editar Score" [disabled]="!m.pareja1_id || !m.pareja2_id">✏️ Score</button>
                   </div>
@@ -1585,6 +1590,9 @@
               </div>
 
               <div class="match-footer">
+                <button *ngIf="!modoSimulacionPlayoffs && m.estado !== 'Jugado' && m.estado !== 'Walkover'" class="btn-schedule" (click)="abrirModalEditarContrincantes(m)">
+                  👥 Contrincantes
+                </button>
                 <button class="btn-schedule" (click)="abrirModalProgramar(m)" [disabled]="!m.pareja1_id || !m.pareja2_id">
                   📅 Programar Horario
                 </button>

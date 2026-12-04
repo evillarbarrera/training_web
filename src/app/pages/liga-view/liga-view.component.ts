@@ -1048,7 +1048,7 @@ export class LigaViewComponent implements OnInit {
 
       simMatches.push(...octavosMatchesTemp);
 
-      (['Q1', 'Q2', 'Q3', 'Q4'] as const).forEach((qCode) => {
+      (['Q1', 'Q2', 'Q3', 'Q4'] as const).forEach((qCode, qIdx) => {
         const q = quartersMap[qCode];
         simMatches.push({
           es_simulacion: true,
@@ -1059,15 +1059,42 @@ export class LigaViewComponent implements OnInit {
           pareja2_nombre: q.p2_nombre,
           meta_playoff: {
             bracket_code: qCode,
-            next_bracket: q.next
+            next_bracket: q.next,
+            next_slot: (qIdx % 2 === 0) ? 1 : 2,
+            seed1_label: q.p1_nombre,
+            seed2_label: q.p2_nombre
           }
         });
       });
 
       simMatches.push(
-        { es_simulacion: true, ronda_playoff: 'Semifinales', pareja1_nombre: 'Ganador Cuartos 1 (Q1)', pareja2_nombre: 'Ganador Cuartos 2 (Q2)' },
-        { es_simulacion: true, ronda_playoff: 'Semifinales', pareja1_nombre: 'Ganador Cuartos 3 (Q3)', pareja2_nombre: 'Ganador Cuartos 4 (Q4)' },
-        { es_simulacion: true, ronda_playoff: 'Final', pareja1_nombre: 'Ganador Semifinal 1', pareja2_nombre: 'Ganador Semifinal 2' }
+        {
+          es_simulacion: true,
+          ronda_playoff: 'Semifinales',
+          pareja1_id: null,
+          pareja2_id: null,
+          pareja1_nombre: 'Ganador Cuartos 1 (Q1)',
+          pareja2_nombre: 'Ganador Cuartos 2 (Q2)',
+          meta_playoff: { bracket_code: 'S1', next_bracket: 'F1', next_slot: 1, seed1_label: 'Ganador Cuartos 1 (Q1)', seed2_label: 'Ganador Cuartos 2 (Q2)' }
+        },
+        {
+          es_simulacion: true,
+          ronda_playoff: 'Semifinales',
+          pareja1_id: null,
+          pareja2_id: null,
+          pareja1_nombre: 'Ganador Cuartos 3 (Q3)',
+          pareja2_nombre: 'Ganador Cuartos 4 (Q4)',
+          meta_playoff: { bracket_code: 'S2', next_bracket: 'F1', next_slot: 2, seed1_label: 'Ganador Cuartos 3 (Q3)', seed2_label: 'Ganador Cuartos 4 (Q4)' }
+        },
+        {
+          es_simulacion: true,
+          ronda_playoff: 'Final',
+          pareja1_id: null,
+          pareja2_id: null,
+          pareja1_nombre: 'Ganador Semifinal 1',
+          pareja2_nombre: 'Ganador Semifinal 2',
+          meta_playoff: { bracket_code: 'F1', seed1_label: 'Ganador Semifinal 1', seed2_label: 'Ganador Semifinal 2' }
+        }
       );
 
     } else if (n > 8) {
@@ -1179,7 +1206,7 @@ export class LigaViewComponent implements OnInit {
 
       simMatches.push(...octavosMatchesTemp);
 
-      (['Q1', 'Q2', 'Q3', 'Q4'] as const).forEach((qCode) => {
+      (['Q1', 'Q2', 'Q3', 'Q4'] as const).forEach((qCode, qIdx) => {
         const q = quartersMap[qCode];
         simMatches.push({
           es_simulacion: true,
@@ -1191,8 +1218,9 @@ export class LigaViewComponent implements OnInit {
           meta_playoff: {
             bracket_code: qCode,
             next_bracket: q.next,
-            seed1_label: q.p1_bye ? q.p1_nombre : '',
-            seed2_label: q.p2_bye ? q.p2_nombre : '',
+            next_slot: (qIdx % 2 === 0) ? 1 : 2,
+            seed1_label: q.p1_nombre,
+            seed2_label: q.p2_nombre,
             seed1_is_bye: q.p1_bye,
             seed2_is_bye: q.p2_bye
           }
@@ -1200,9 +1228,33 @@ export class LigaViewComponent implements OnInit {
       });
 
       simMatches.push(
-        { es_simulacion: true, ronda_playoff: 'Semifinales', pareja1_nombre: 'Ganador Cuartos 1 (Q1)', pareja2_nombre: 'Ganador Cuartos 2 (Q2)' },
-        { es_simulacion: true, ronda_playoff: 'Semifinales', pareja1_nombre: 'Ganador Cuartos 3 (Q3)', pareja2_nombre: 'Ganador Cuartos 4 (Q4)' },
-        { es_simulacion: true, ronda_playoff: 'Final', pareja1_nombre: 'Ganador Semifinal 1', pareja2_nombre: 'Ganador Semifinal 2' }
+        {
+          es_simulacion: true,
+          ronda_playoff: 'Semifinales',
+          pareja1_id: null,
+          pareja2_id: null,
+          pareja1_nombre: 'Ganador Cuartos 1 (Q1)',
+          pareja2_nombre: 'Ganador Cuartos 2 (Q2)',
+          meta_playoff: { bracket_code: 'S1', next_bracket: 'F1', next_slot: 1, seed1_label: 'Ganador Cuartos 1 (Q1)', seed2_label: 'Ganador Cuartos 2 (Q2)' }
+        },
+        {
+          es_simulacion: true,
+          ronda_playoff: 'Semifinales',
+          pareja1_id: null,
+          pareja2_id: null,
+          pareja1_nombre: 'Ganador Cuartos 3 (Q3)',
+          pareja2_nombre: 'Ganador Cuartos 4 (Q4)',
+          meta_playoff: { bracket_code: 'S2', next_bracket: 'F1', next_slot: 2, seed1_label: 'Ganador Cuartos 3 (Q3)', seed2_label: 'Ganador Cuartos 4 (Q4)' }
+        },
+        {
+          es_simulacion: true,
+          ronda_playoff: 'Final',
+          pareja1_id: null,
+          pareja2_id: null,
+          pareja1_nombre: 'Ganador Semifinal 1',
+          pareja2_nombre: 'Ganador Semifinal 2',
+          meta_playoff: { bracket_code: 'F1', seed1_label: 'Ganador Semifinal 1', seed2_label: 'Ganador Semifinal 2' }
+        }
       );
 
     } else if (n > 4) {
@@ -1221,13 +1273,13 @@ export class LigaViewComponent implements OnInit {
 
       if (directos === 0 && n === 8) {
         simMatches.push(
-          { es_simulacion: true, ronda_playoff: 'Cuartos de Final', pareja1_id: clasificados[0]?.id, pareja2_id: clasificados[7]?.id, pareja1_nombre: clasificados[0]?.nombre, pareja2_nombre: clasificados[7]?.nombre, meta_playoff: { bracket_code: 'Q1', next_bracket: 'S1', next_slot: 1 } },
-          { es_simulacion: true, ronda_playoff: 'Cuartos de Final', pareja1_id: clasificados[3]?.id, pareja2_id: clasificados[4]?.id, pareja1_nombre: clasificados[3]?.nombre, pareja2_nombre: clasificados[4]?.nombre, meta_playoff: { bracket_code: 'Q2', next_bracket: 'S1', next_slot: 2 } },
-          { es_simulacion: true, ronda_playoff: 'Cuartos de Final', pareja1_id: clasificados[2]?.id, pareja2_id: clasificados[5]?.id, pareja1_nombre: clasificados[2]?.nombre, pareja2_nombre: clasificados[5]?.nombre, meta_playoff: { bracket_code: 'Q3', next_bracket: 'S2', next_slot: 1 } },
-          { es_simulacion: true, ronda_playoff: 'Cuartos de Final', pareja1_id: clasificados[1]?.id, pareja2_id: clasificados[6]?.id, pareja1_nombre: clasificados[1]?.nombre, pareja2_nombre: clasificados[6]?.nombre, meta_playoff: { bracket_code: 'Q4', next_bracket: 'S2', next_slot: 2 } },
-          { es_simulacion: true, ronda_playoff: 'Semifinales', pareja1_nombre: 'Ganador Cuartos 1 (Q1)', pareja2_nombre: 'Ganador Cuartos 2 (Q2)' },
-          { es_simulacion: true, ronda_playoff: 'Semifinales', pareja1_nombre: 'Ganador Cuartos 3 (Q3)', pareja2_nombre: 'Ganador Cuartos 4 (Q4)' },
-          { es_simulacion: true, ronda_playoff: 'Final', pareja1_nombre: 'Ganador Semifinal 1', pareja2_nombre: 'Ganador Semifinal 2' }
+          { es_simulacion: true, ronda_playoff: 'Cuartos de Final', pareja1_id: clasificados[0]?.id, pareja2_id: clasificados[7]?.id, pareja1_nombre: clasificados[0]?.nombre, pareja2_nombre: clasificados[7]?.nombre, meta_playoff: { bracket_code: 'Q1', next_bracket: 'S1', next_slot: 1, seed1_label: clasificados[0]?.nombre, seed2_label: clasificados[7]?.nombre } },
+          { es_simulacion: true, ronda_playoff: 'Cuartos de Final', pareja1_id: clasificados[3]?.id, pareja2_id: clasificados[4]?.id, pareja1_nombre: clasificados[3]?.nombre, pareja2_nombre: clasificados[4]?.nombre, meta_playoff: { bracket_code: 'Q2', next_bracket: 'S1', next_slot: 2, seed1_label: clasificados[3]?.nombre, seed2_label: clasificados[4]?.nombre } },
+          { es_simulacion: true, ronda_playoff: 'Cuartos de Final', pareja1_id: clasificados[2]?.id, pareja2_id: clasificados[5]?.id, pareja1_nombre: clasificados[2]?.nombre, pareja2_nombre: clasificados[5]?.nombre, meta_playoff: { bracket_code: 'Q3', next_bracket: 'S2', next_slot: 1, seed1_label: clasificados[2]?.nombre, seed2_label: clasificados[5]?.nombre } },
+          { es_simulacion: true, ronda_playoff: 'Cuartos de Final', pareja1_id: clasificados[1]?.id, pareja2_id: clasificados[6]?.id, pareja1_nombre: clasificados[1]?.nombre, pareja2_nombre: clasificados[6]?.nombre, meta_playoff: { bracket_code: 'Q4', next_bracket: 'S2', next_slot: 2, seed1_label: clasificados[1]?.nombre, seed2_label: clasificados[6]?.nombre } },
+          { es_simulacion: true, ronda_playoff: 'Semifinales', pareja1_id: null, pareja2_id: null, pareja1_nombre: 'Ganador Cuartos 1 (Q1)', pareja2_nombre: 'Ganador Cuartos 2 (Q2)', meta_playoff: { bracket_code: 'S1', next_bracket: 'F1', next_slot: 1, seed1_label: 'Ganador Cuartos 1 (Q1)', seed2_label: 'Ganador Cuartos 2 (Q2)' } },
+          { es_simulacion: true, ronda_playoff: 'Semifinales', pareja1_id: null, pareja2_id: null, pareja1_nombre: 'Ganador Cuartos 3 (Q3)', pareja2_nombre: 'Ganador Cuartos 4 (Q4)', meta_playoff: { bracket_code: 'S2', next_bracket: 'F1', next_slot: 2, seed1_label: 'Ganador Cuartos 3 (Q3)', seed2_label: 'Ganador Cuartos 4 (Q4)' } },
+          { es_simulacion: true, ronda_playoff: 'Final', pareja1_id: null, pareja2_id: null, pareja1_nombre: 'Ganador Semifinal 1', pareja2_nombre: 'Ganador Semifinal 2', meta_playoff: { bracket_code: 'F1', seed1_label: 'Ganador Semifinal 1', seed2_label: 'Ganador Semifinal 2' } }
         );
       } else {
         const semisMap = {
@@ -1278,7 +1330,9 @@ export class LigaViewComponent implements OnInit {
             meta_playoff: {
               bracket_code: qCode,
               next_bracket: target.s,
-              next_slot: target.slot
+              next_slot: target.slot,
+              seed1_label: t1?.nombre || 'Por definir',
+              seed2_label: t2?.nombre || 'Por definir'
             }
           });
 
@@ -1298,7 +1352,7 @@ export class LigaViewComponent implements OnInit {
             pareja2_id: semisMap.S1.p2_id,
             pareja1_nombre: semisMap.S1.p1_nombre,
             pareja2_nombre: semisMap.S1.p2_nombre,
-            meta_playoff: { bracket_code: 'S1', next_bracket: 'F1', seed1_is_bye: semisMap.S1.p1_bye, seed2_is_bye: semisMap.S1.p2_bye }
+            meta_playoff: { bracket_code: 'S1', next_bracket: 'F1', next_slot: 1, seed1_label: semisMap.S1.p1_nombre, seed2_label: semisMap.S1.p2_nombre, seed1_is_bye: semisMap.S1.p1_bye, seed2_is_bye: semisMap.S1.p2_bye }
           },
           {
             es_simulacion: true,
@@ -1307,18 +1361,18 @@ export class LigaViewComponent implements OnInit {
             pareja2_id: semisMap.S2.p2_id,
             pareja1_nombre: semisMap.S2.p1_nombre,
             pareja2_nombre: semisMap.S2.p2_nombre,
-            meta_playoff: { bracket_code: 'S2', next_bracket: 'F1', seed1_is_bye: semisMap.S2.p1_bye, seed2_is_bye: semisMap.S2.p2_bye }
+            meta_playoff: { bracket_code: 'S2', next_bracket: 'F1', next_slot: 2, seed1_label: semisMap.S2.p1_nombre, seed2_label: semisMap.S2.p2_nombre, seed1_is_bye: semisMap.S2.p1_bye, seed2_is_bye: semisMap.S2.p2_bye }
           },
-          { es_simulacion: true, ronda_playoff: 'Final', pareja1_nombre: 'Ganador Semifinal 1', pareja2_nombre: 'Ganador Semifinal 2' }
+          { es_simulacion: true, ronda_playoff: 'Final', pareja1_id: null, pareja2_id: null, pareja1_nombre: 'Ganador Semifinal 1', pareja2_nombre: 'Ganador Semifinal 2', meta_playoff: { bracket_code: 'F1', seed1_label: 'Ganador Semifinal 1', seed2_label: 'Ganador Semifinal 2' } }
         );
       }
 
     } else if (n >= 4) {
       targetFase = 'la Final';
       simMatches.push(
-        { es_simulacion: true, ronda_playoff: 'Semifinales', pareja1_id: clasificados[0]?.id, pareja2_id: clasificados[3]?.id, pareja1_nombre: clasificados[0]?.nombre, pareja2_nombre: clasificados[3]?.nombre },
-        { es_simulacion: true, ronda_playoff: 'Semifinales', pareja1_id: clasificados[1]?.id, pareja2_id: clasificados[2]?.id, pareja1_nombre: clasificados[1]?.nombre, pareja2_nombre: clasificados[2]?.nombre },
-        { es_simulacion: true, ronda_playoff: 'Final', pareja1_nombre: 'Ganador Semifinal 1', pareja2_nombre: 'Ganador Semifinal 2' }
+        { es_simulacion: true, ronda_playoff: 'Semifinales', pareja1_id: clasificados[0]?.id, pareja2_id: clasificados[3]?.id, pareja1_nombre: clasificados[0]?.nombre, pareja2_nombre: clasificados[3]?.nombre, meta_playoff: { bracket_code: 'S1', next_bracket: 'F1', next_slot: 1, seed1_label: clasificados[0]?.nombre, seed2_label: clasificados[3]?.nombre } },
+        { es_simulacion: true, ronda_playoff: 'Semifinales', pareja1_id: clasificados[1]?.id, pareja2_id: clasificados[2]?.id, pareja1_nombre: clasificados[1]?.nombre, pareja2_nombre: clasificados[2]?.nombre, meta_playoff: { bracket_code: 'S2', next_bracket: 'F1', next_slot: 2, seed1_label: clasificados[1]?.nombre, seed2_label: clasificados[2]?.nombre } },
+        { es_simulacion: true, ronda_playoff: 'Final', pareja1_id: null, pareja2_id: null, pareja1_nombre: 'Ganador Semifinal 1', pareja2_nombre: 'Ganador Semifinal 2', meta_playoff: { bracket_code: 'F1', seed1_label: 'Ganador Semifinal 1', seed2_label: 'Ganador Semifinal 2' } }
       );
     } else {
       targetFase = 'la Final';
@@ -1328,7 +1382,8 @@ export class LigaViewComponent implements OnInit {
         pareja1_id: clasificados[0]?.id,
         pareja2_id: clasificados[1]?.id,
         pareja1_nombre: clasificados[0]?.nombre,
-        pareja2_nombre: clasificados[1]?.nombre
+        pareja2_nombre: clasificados[1]?.nombre,
+        meta_playoff: { bracket_code: 'F1', seed1_label: clasificados[0]?.nombre, seed2_label: clasificados[1]?.nombre }
       });
     }
 
@@ -1373,7 +1428,8 @@ export class LigaViewComponent implements OnInit {
       fases: { ronda: string; fecha_inicio: string; dias_semana: string[] }[];
       horarios: string[];
       canchas_ids: number[];
-    }
+    },
+    partidosPersonalizados?: any[]
   ): Promise<void> {
     Swal.fire({
       title: '🏆 Generando Cuadro y Programando...',
@@ -1383,7 +1439,7 @@ export class LigaViewComponent implements OnInit {
     });
 
     try {
-      const res: any = await this.ligaService.generarPlayoffs(catId, total, directos).toPromise();
+      const res: any = await this.ligaService.generarPlayoffs(catId, total, directos, partidosPersonalizados).toPromise();
       if (!res || !res.success) {
         Swal.fire('Atención', res?.error || 'Error al generar playoffs', 'warning');
         return;
@@ -1504,26 +1560,84 @@ export class LigaViewComponent implements OnInit {
       const baseTodayIso = new Date().toISOString().split('T')[0];
       const canchasClub = this.liga?.canchas || [];
 
-      const construirSimulacionHtml = (reqClasificados: number, reqDirectos: number): string => {
+      const escHtml = (str: any): string =>
+        String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+
+      const allParejasOptions = list.map((p: any, idx: number) => {
+        const rawName = p.nombre_pareja || `${p.p1_nombre || p.nombre_externo1 || 'J1'} / ${p.p2_nombre || p.nombre_externo2 || 'J2'}`;
+        return {
+          id: +(p.id || p.pareja_id || 0),
+          seed: idx + 1,
+          rawName,
+          nombre: `${idx + 1}º ${rawName}`
+        };
+      }).filter((p: any) => p.id > 0);
+
+      const parejaById = new Map<number, { id: number; seed: number; rawName: string; nombre: string }>();
+      allParejasOptions.forEach((p: any) => parejaById.set(p.id, p));
+
+      let currentEst = this.generarEstructuraPlayoffs(list, defaultClasifican, defaultDirectos);
+      let editableMatches: any[] = JSON.parse(JSON.stringify(currentEst.matches));
+      let crucesModificados = false;
+
+      const reconstruirEditableMatches = (reqClasificados: number, reqDirectos: number) => {
+        currentEst = this.generarEstructuraPlayoffs(list, reqClasificados, reqDirectos);
+        editableMatches = JSON.parse(JSON.stringify(currentEst.matches));
+        crucesModificados = false;
+      };
+
+      const construirSlotHtml = (m: any, mIdx: number, slot: 1 | 2): string => {
+        const teamId = slot === 1 ? m.pareja1_id : m.pareja2_id;
+        const teamName = slot === 1 ? m.pareja1_nombre : m.pareja2_nombre;
+        const isBye = slot === 1 ? !!m.meta_playoff?.seed1_is_bye : !!m.meta_playoff?.seed2_is_bye;
+
+        if (teamId) {
+          const optsHtml = allParejasOptions.map((opt: any) =>
+            `<option value="${opt.id}" ${opt.id === +teamId ? 'selected' : ''}>${escHtml(opt.nombre)}</option>`
+          ).join('');
+          const byeTag = isBye
+            ? `<span style="font-size:0.62rem; font-weight:800; color:#b45309; background:#fef3c7; border:1px solid #fcd34d; border-radius:4px; padding:1px 4px; flex-shrink:0;">BYE</span>`
+            : '';
+          return `
+            <div style="display:flex; align-items:center; gap:4px; flex:1; min-width:0;">
+              <select class="swal-match-team-select" data-match-idx="${mIdx}" data-slot="${slot}" style="width:100%; min-width:0; height:28px; border-radius:7px; border:1px solid ${crucesModificados ? '#93c5fd' : '#cbd5e1'}; background:#ffffff; padding:0 6px; font-size:0.74rem; font-weight:700; color:#0f172a; cursor:pointer;">
+                ${optsHtml}
+              </select>
+              ${byeTag}
+            </div>
+          `;
+        }
+
+        return `<span style="flex:1; min-width:0; font-weight:600; color:#64748b; font-style:italic; font-size:0.73rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; ${slot === 2 ? 'text-align:right;' : ''}" title="${escHtml(teamName)}">${escHtml(teamName || 'Por definir')}</span>`;
+      };
+
+      const construirSimulacionHtml = (): string => {
         if (list.length < 2) {
           return `<div style="color: #dc2626; font-weight: 700;">Se necesitan al menos 2 parejas inscritas para simular el cuadro.</div>`;
         }
 
-        const est = this.generarEstructuraPlayoffs(list, reqClasificados, reqDirectos);
-        const playInMatches = est.matches.filter(m => m.ronda_playoff === 'Dieciseisavos de Final' || m.ronda_playoff === 'Repechaje (Play-In)');
-        const octavosMatches = est.matches.filter(m => m.ronda_playoff === 'Octavos de Final');
-        const cuartosMatches = est.matches.filter(m => m.ronda_playoff === 'Cuartos de Final');
-        const semisMatches = est.matches.filter(m => m.ronda_playoff === 'Semifinales');
+        const est = currentEst;
+        const indexed = editableMatches.map((m, idx) => ({ m, idx }));
+        const playInMatches = indexed.filter(x => x.m.ronda_playoff === 'Dieciseisavos de Final' || x.m.ronda_playoff === 'Repechaje (Play-In)');
+        const octavosMatches = indexed.filter(x => x.m.ronda_playoff === 'Octavos de Final');
+        const cuartosMatches = indexed.filter(x => x.m.ronda_playoff === 'Cuartos de Final');
+        const semisMatches = indexed.filter(x => x.m.ronda_playoff === 'Semifinales');
+        const finalMatches = indexed.filter(x => x.m.ronda_playoff === 'Final');
 
-        const rowMatch = (label: string, p1Html: string, p2Html: string, dest: string = '') => `
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:6px 10px; margin-bottom:5px; font-size:0.78rem;">
-            <span style="font-weight:800; color:#475569; min-width:64px; font-size:0.72rem;">${label}</span>
-            <div style="flex:1; display:flex; align-items:center; justify-content:space-between; gap:6px; overflow:hidden;">
-              <span style="font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:45%;">${p1Html}</span>
-              <span style="font-weight:800; color:#94a3b8; font-size:0.7rem;">VS</span>
-              <span style="font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:45%; text-align:right;">${p2Html}</span>
+        const rowMatch = (label: string, m: any, mIdx: number, dest: string = '') => `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:5px 8px; margin-bottom:5px; font-size:0.76rem;">
+            <span style="font-weight:800; color:#475569; min-width:68px; font-size:0.7rem; flex-shrink:0;">${label}</span>
+            <div style="flex:1; display:flex; align-items:center; justify-content:space-between; gap:6px; min-width:0;">
+              ${construirSlotHtml(m, mIdx, 1)}
+              <span style="font-weight:800; color:#94a3b8; font-size:0.68rem; flex-shrink:0;">VS</span>
+              ${construirSlotHtml(m, mIdx, 2)}
             </div>
-            ${dest ? `<span style="font-size:0.68rem; font-weight:700; color:#2563eb; background:#eff6ff; padding:2px 6px; border-radius:5px; white-space:nowrap;">→ ${dest}</span>` : ''}
+            ${dest ? `<span style="font-size:0.66rem; font-weight:700; color:#2563eb; background:#eff6ff; padding:2px 6px; border-radius:5px; white-space:nowrap; flex-shrink:0;">→ ${dest}</span>` : ''}
           </div>
         `;
 
@@ -1546,45 +1660,69 @@ export class LigaViewComponent implements OnInit {
         }
 
         let html = `
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-            <strong style="color:#1e3a8a; font-size:0.82rem;">🔮 Simulación en Vivo con Ranking Actual (${est.n} de ${totalParejas} parejas)</strong>
-            <span style="font-size:0.72rem; font-weight:700; color:#1d4ed8; background:#dbeafe; padding:2px 8px; border-radius:99px;">
-              ${badgeDirectos}
-            </span>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <div>
+              <strong style="color:#1e3a8a; font-size:0.82rem;">✏️ Cruces de Fase Final (${est.n} de ${totalParejas} parejas)</strong>
+              <div style="font-size:0.71rem; color:#475569;">Puedes modificar los contrincantes en cada desplegable (si eliges una pareja ya ubicada, se intercambian automáticamente).</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              ${crucesModificados ? `<button type="button" id="swal-reset-cruces" style="font-size:0.7rem; font-weight:800; color:#b45309; background:#fef3c7; border:1px solid #fcd34d; padding:3px 8px; border-radius:99px; cursor:pointer;">🔄 Restablecer ranking</button>` : ''}
+              <span style="font-size:0.7rem; font-weight:700; color:#1d4ed8; background:#dbeafe; padding:2px 8px; border-radius:99px;">
+                ${badgeDirectos}
+              </span>
+            </div>
           </div>
         `;
 
         if (playInMatches.length > 0) {
           html += `<div style="font-weight:800; font-size:0.73rem; color:#7c3aed; text-transform:uppercase; letter-spacing:0.03em; margin:6px 0 4px;">🔥 Dieciseisavos de Final (${playInMatches.length} partido${playInMatches.length > 1 ? 's' : ''})</div>`;
-          playInMatches.forEach((m, i) => {
-            html += rowMatch(`16avos #${i + 1}`, m.pareja1_nombre, m.pareja2_nombre, m.meta_playoff?.next_bracket || 'Octavos');
+          playInMatches.forEach(({ m, idx }, i) => {
+            html += rowMatch(`16avos #${i + 1}`, m, idx, m.meta_playoff?.next_bracket || 'Octavos');
           });
         }
 
         if (octavosMatches.length > 0) {
           html += `<div style="font-weight:800; font-size:0.73rem; color:#475569; text-transform:uppercase; letter-spacing:0.03em; margin:6px 0 4px;">⚡ Octavos de Final / Ronda Previa (${octavosMatches.length} partidos)</div>`;
-          octavosMatches.forEach((m, i) => {
-            html += rowMatch(`Octavos #${i + 1}`, m.pareja1_nombre, m.pareja2_nombre, m.meta_playoff?.next_bracket || '4tos');
+          octavosMatches.forEach(({ m, idx }, i) => {
+            html += rowMatch(`Octavos #${i + 1}`, m, idx, m.meta_playoff?.next_bracket || '4tos');
           });
         }
 
         if (cuartosMatches.length > 0) {
-          html += `<div style="font-weight:800; font-size:0.73rem; color:#b45309; text-transform:uppercase; letter-spacing:0.03em; margin:10px 0 4px;">👑 Cuartos de Final (4 llaves)</div>`;
-          cuartosMatches.forEach((m, i) => {
-            html += rowMatch(`Cuartos Q${i + 1}`, m.pareja1_nombre, m.pareja2_nombre, m.meta_playoff?.next_bracket || 'Semis');
-          });
-        } else if (semisMatches.length > 0) {
-          html += `<div style="font-weight:800; font-size:0.73rem; color:#475569; text-transform:uppercase; letter-spacing:0.03em; margin:6px 0 4px;">🏆 Semifinales Directas</div>`;
-          semisMatches.forEach((m, i) => {
-            html += rowMatch(`Semifinal S${i + 1}`, m.pareja1_nombre, m.pareja2_nombre, 'Final');
+          html += `<div style="font-weight:800; font-size:0.73rem; color:#b45309; text-transform:uppercase; letter-spacing:0.03em; margin:8px 0 4px;">👑 Cuartos de Final (${cuartosMatches.length} llave${cuartosMatches.length > 1 ? 's' : ''})</div>`;
+          cuartosMatches.forEach(({ m, idx }, i) => {
+            html += rowMatch(`Cuartos Q${i + 1}`, m, idx, m.meta_playoff?.next_bracket || 'Semis');
           });
         }
 
-        if (est.eliminadas.length > 0) {
-          const elimStr = est.eliminadas.map(e => `${e.seed}º ${e.nombre}`).join(' · ');
-          html += `<div style="margin-top:6px; font-size:0.72rem; color:#dc2626;"><strong>Fuera del corte (${est.eliminadas.length}):</strong> ${elimStr}</div>`;
+        const semisConEquipos = semisMatches.some(({ m }) => m.pareja1_id || m.pareja2_id);
+        if (semisMatches.length > 0 && (cuartosMatches.length === 0 || semisConEquipos)) {
+          html += `<div style="font-weight:800; font-size:0.73rem; color:#475569; text-transform:uppercase; letter-spacing:0.03em; margin:8px 0 4px;">🏆 Semifinales${cuartosMatches.length === 0 ? ' Directas' : ' (con BYEs)'}</div>`;
+          semisMatches.forEach(({ m, idx }, i) => {
+            html += rowMatch(`Semifinal S${i + 1}`, m, idx, 'Final');
+          });
+        }
+
+        if (cuartosMatches.length === 0 && semisMatches.length === 0 && finalMatches.length > 0) {
+          html += `<div style="font-weight:800; font-size:0.73rem; color:#b45309; text-transform:uppercase; letter-spacing:0.03em; margin:8px 0 4px;">🏆 Gran Final Directa</div>`;
+          finalMatches.forEach(({ m, idx }) => {
+            html += rowMatch('Final', m, idx);
+          });
+        }
+
+        // Calcular dinámicamente las parejas fuera del corte según los cruces actuales
+        const idsEnCuadro = new Set<number>();
+        editableMatches.forEach(m => {
+          if (m.pareja1_id) idsEnCuadro.add(+m.pareja1_id);
+          if (m.pareja2_id) idsEnCuadro.add(+m.pareja2_id);
+        });
+        const fueraDelCorte = allParejasOptions.filter((p: any) => !idsEnCuadro.has(p.id));
+
+        if (fueraDelCorte.length > 0) {
+          const elimStr = fueraDelCorte.map((e: any) => escHtml(e.nombre)).join(' · ');
+          html += `<div style="margin-top:6px; font-size:0.72rem; color:#dc2626;"><strong>Fuera del corte (${fueraDelCorte.length}):</strong> ${elimStr}</div>`;
         } else {
-          html += `<div style="margin-top:6px; font-size:0.72rem; color:#15803d; font-weight:700;">✅ ¡Las ${est.n} parejas entran al cuadro eliminatorio!</div>`;
+          html += `<div style="margin-top:6px; font-size:0.72rem; color:#15803d; font-weight:700;">✅ ¡Las ${idsEnCuadro.size} parejas entran al cuadro eliminatorio!</div>`;
         }
 
         return html;
@@ -1657,7 +1795,7 @@ export class LigaViewComponent implements OnInit {
 
       Swal.fire({
         title: '🏆 Configurar y Programar Fase Final',
-        width: '720px',
+        width: '780px',
         html: `
           <div style="text-align: left; font-size: 0.9rem; color: #334155; font-family: inherit;">
             <p style="margin-bottom: 12px; font-size: 0.85rem; color: #64748b;">
@@ -1722,8 +1860,8 @@ export class LigaViewComponent implements OnInit {
               </div>
             </div>
 
-            <div id="swal-preview-box" style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px; font-size: 0.8rem; color: #1e293b; line-height: 1.4; max-height: 230px; overflow-y: auto;">
-              ${construirSimulacionHtml(defaultClasifican, defaultDirectos)}
+            <div id="swal-preview-box" style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px; font-size: 0.8rem; color: #1e293b; line-height: 1.4; max-height: 280px; overflow-y: auto;">
+              ${construirSimulacionHtml()}
             </div>
           </div>
         `,
@@ -1755,12 +1893,83 @@ export class LigaViewComponent implements OnInit {
               selDirectos.value = '-1';
             }
             const dVal = parseInt(selDirectos.value, 10);
-            const est = this.generarEstructuraPlayoffs(list, tVal, dVal);
-            previewBox.innerHTML = construirSimulacionHtml(tVal, dVal);
+            reconstruirEditableMatches(tVal, dVal);
+            previewBox.innerHTML = construirSimulacionHtml();
             if (fasesListBox) {
               fasesListBox.innerHTML = construirFasesProgramacionHtml(tVal, dVal);
             }
           };
+
+          // Delegación de eventos para modificar contrincantes con intercambio automático
+          previewBox?.addEventListener('change', (ev: Event) => {
+            const target = ev.target as HTMLSelectElement;
+            if (!target || !target.classList.contains('swal-match-team-select')) return;
+
+            const mIdx = parseInt(target.getAttribute('data-match-idx') || '-1', 10);
+            const slot = parseInt(target.getAttribute('data-slot') || '1', 10) as 1 | 2;
+            const newTeamId = parseInt(target.value, 10);
+            if (mIdx < 0 || !editableMatches[mIdx] || !newTeamId) return;
+
+            const match = editableMatches[mIdx];
+            const oldTeamId = slot === 1 ? +match.pareja1_id : +match.pareja2_id;
+            if (oldTeamId === newTeamId) return;
+
+            const newTeamObj = parejaById.get(newTeamId);
+            const oldTeamObj = parejaById.get(oldTeamId);
+            if (!newTeamObj) return;
+
+            // Buscar si newTeamId ya está ubicado en otro slot del cuadro para intercambiarlo automáticamente
+            let swapMatchIdx = -1;
+            let swapSlot: 1 | 2 | null = null;
+            for (let i = 0; i < editableMatches.length; i++) {
+              const em = editableMatches[i];
+              if (em.pareja1_id && +em.pareja1_id === newTeamId && !(i === mIdx && slot === 1)) {
+                swapMatchIdx = i;
+                swapSlot = 1;
+                break;
+              }
+              if (em.pareja2_id && +em.pareja2_id === newTeamId && !(i === mIdx && slot === 2)) {
+                swapMatchIdx = i;
+                swapSlot = 2;
+                break;
+              }
+            }
+
+            const setSlot = (idx: number, sl: 1 | 2, team: { id: number; nombre: string }) => {
+              const item = editableMatches[idx];
+              if (!item.meta_playoff) item.meta_playoff = {};
+              if (sl === 1) {
+                item.pareja1_id = team.id;
+                item.pareja1_nombre = team.nombre;
+                item.meta_playoff.seed1_label = team.nombre;
+              } else {
+                item.pareja2_id = team.id;
+                item.pareja2_nombre = team.nombre;
+                item.meta_playoff.seed2_label = team.nombre;
+              }
+            };
+
+            setSlot(mIdx, slot, newTeamObj);
+            if (swapMatchIdx >= 0 && swapSlot && oldTeamObj) {
+              setSlot(swapMatchIdx, swapSlot, oldTeamObj);
+            }
+
+            crucesModificados = true;
+            const scrollTop = previewBox.scrollTop;
+            previewBox.innerHTML = construirSimulacionHtml();
+            previewBox.scrollTop = scrollTop;
+          });
+
+          previewBox?.addEventListener('click', (ev: Event) => {
+            const target = ev.target as HTMLElement;
+            if (target && target.id === 'swal-reset-cruces') {
+              editableMatches = JSON.parse(JSON.stringify(currentEst.matches));
+              crucesModificados = false;
+              const scrollTop = previewBox.scrollTop;
+              previewBox.innerHTML = construirSimulacionHtml();
+              previewBox.scrollTop = scrollTop;
+            }
+          });
 
           selTotal?.addEventListener('change', () => actualizarVistaPrevia(true));
           selDirectos?.addEventListener('change', () => actualizarVistaPrevia(false));
@@ -1793,9 +2002,21 @@ export class LigaViewComponent implements OnInit {
             }
           });
 
+          const partidosPersonalizados = editableMatches.map((m: any) => ({
+            ronda_playoff: m.ronda_playoff,
+            pareja1_id: m.pareja1_id || null,
+            pareja2_id: m.pareja2_id || null,
+            meta_playoff: {
+              ...(m.meta_playoff || {}),
+              seed1_label: m.pareja1_nombre || m.meta_playoff?.seed1_label || 'Por definir',
+              seed2_label: m.pareja2_nombre || m.meta_playoff?.seed2_label || 'Por definir'
+            }
+          }));
+
           return {
             total: totalVal === '999' ? 999 : parseInt(totalVal, 10),
             directos: parseInt(directosVal, 10),
+            partidosPersonalizados,
             programacionConfig: {
               programarAhora,
               fases,
@@ -1806,8 +2027,8 @@ export class LigaViewComponent implements OnInit {
         }
       }).then((result) => {
         if (result.isConfirmed && result.value) {
-          const { total, directos, programacionConfig } = result.value;
-          this.ejecutarGeneracionYProgramacionPlayoffs(cat.id, total, directos, programacionConfig);
+          const { total, directos, partidosPersonalizados, programacionConfig } = result.value;
+          this.ejecutarGeneracionYProgramacionPlayoffs(cat.id, total, directos, programacionConfig, partidosPersonalizados);
         }
       });
     };
@@ -1826,6 +2047,103 @@ export class LigaViewComponent implements OnInit {
         }
       });
     }
+  }
+
+  abrirModalEditarContrincantes(match: any): void {
+    if (!match || !match.id || match.es_simulacion) return;
+    if (match.estado === 'Jugado' || match.estado === 'Walkover') {
+      Swal.fire('Atención', 'No se pueden modificar los contrincantes de un partido que ya tiene resultado.', 'info');
+      return;
+    }
+
+    const cat = this.categoriaActual;
+    const rawList = (this.posicionesGrupo && this.posicionesGrupo.length > 0 && !this.grupoSeleccionadoId)
+      ? this.posicionesGrupo
+      : (cat?.parejas || []);
+
+    const escHtml = (str: any): string =>
+      String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+    const parejasOpts = rawList.map((p: any, idx: number) => {
+      const pid = +(p.id || p.pareja_id || 0);
+      const rawName = p.nombre_pareja || `${p.p1_nombre || p.nombre_externo1 || 'J1'} / ${p.p2_nombre || p.nombre_externo2 || 'J2'}`;
+      return { id: pid, label: `${idx + 1}º ${rawName}` };
+    }).filter((p: any) => p.id > 0);
+
+    const buildOptions = (selectedId: number | null) => {
+      const base = `<option value="">— Por definir —</option>`;
+      return base + parejasOpts.map((opt: any) =>
+        `<option value="${opt.id}" ${selectedId && +selectedId === opt.id ? 'selected' : ''}>${escHtml(opt.label)}</option>`
+      ).join('');
+    };
+
+    Swal.fire({
+      title: `👥 Modificar Contrincantes`,
+      width: '500px',
+      html: `
+        <div style="text-align:left; font-size:0.88rem; color:#334155;">
+          <p style="margin:0 0 14px 0; font-size:0.82rem; color:#64748b;">
+            <strong>${escHtml(match.ronda_playoff || 'Fase Final')}</strong> — ${escHtml(cat?.nombre || '')}
+          </p>
+          <div style="margin-bottom:12px;">
+            <label style="display:block; font-weight:800; font-size:0.78rem; color:#0f172a; margin-bottom:5px;">Pareja 1:</label>
+            <select id="swal-edit-p1" class="swal2-input" style="width:100%; margin:0; height:40px; border-radius:10px; font-size:0.84rem; font-weight:700; padding:0 10px;">
+              ${buildOptions(match.pareja1_id ? +match.pareja1_id : null)}
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-weight:800; font-size:0.78rem; color:#0f172a; margin-bottom:5px;">Pareja 2:</label>
+            <select id="swal-edit-p2" class="swal2-input" style="width:100%; margin:0; height:40px; border-radius:10px; font-size:0.84rem; font-weight:700; padding:0 10px;">
+              ${buildOptions(match.pareja2_id ? +match.pareja2_id : null)}
+            </select>
+          </div>
+        </div>
+      `,
+      showCancelButton: true,
+      confirmButtonColor: '#0f172a',
+      cancelButtonColor: '#94a3b8',
+      confirmButtonText: '💾 Guardar Contrincantes',
+      cancelButtonText: 'Cancelar',
+      reverseButtons: true,
+      preConfirm: () => {
+        const p1Val = (document.getElementById('swal-edit-p1') as HTMLSelectElement)?.value || '';
+        const p2Val = (document.getElementById('swal-edit-p2') as HTMLSelectElement)?.value || '';
+        const p1Id = p1Val ? parseInt(p1Val, 10) : null;
+        const p2Id = p2Val ? parseInt(p2Val, 10) : null;
+        if (p1Id && p2Id && p1Id === p2Id) {
+          Swal.showValidationMessage('No puedes seleccionar la misma pareja en ambos lados.');
+          return false;
+        }
+        return { p1Id, p2Id };
+      }
+    }).then((result) => {
+      if (result.isConfirmed && result.value) {
+        const { p1Id, p2Id } = result.value;
+        this.ligaService.actualizarParejasPartido(+match.id, p1Id, p2Id).subscribe({
+          next: (res) => {
+            if (res && res.success) {
+              Swal.fire({
+                title: '¡Contrincantes Actualizados!',
+                icon: 'success',
+                timer: 1600,
+                showConfirmButton: false
+              });
+              this.cargarLiga();
+            } else {
+              Swal.fire('Atención', res?.error || 'No se pudieron actualizar los contrincantes.', 'warning');
+            }
+          },
+          error: () => {
+            Swal.fire('Error', 'Error de servidor al actualizar los contrincantes.', 'error');
+          }
+        });
+      }
+    });
   }
 
   editarLiga(): void {
