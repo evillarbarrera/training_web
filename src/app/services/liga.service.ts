@@ -10,6 +10,8 @@ export interface CategoriaConfig {
   nivel: string;
   max_parejas: number;
   parejas_clasifican_playoff: number;
+  fixture_publicado?: boolean | number;
+  playoffs_publicado?: boolean | number;
   dias_juego?: string[];
   parejas_count?: number;
   parejas?: any[];
@@ -250,6 +252,16 @@ export class LigaService {
       pareja1_id: pareja1Id,
       pareja2_id: pareja2Id
     }, { headers: this.getHeaders() });
+  }
+
+  publicarFixture(params: {
+    liga_id?: number;
+    categoria_id?: number;
+    tipo?: 'fixture' | 'playoffs' | 'ambos';
+    publicar?: boolean;
+    notificar?: boolean;
+  }): Observable<any> {
+    return this.http.post(`${this.apiUrl}/publicar_fixture.php`, params, { headers: this.getHeaders() });
   }
 
   borrarFixture(ligaId?: number, categoriaId?: number): Observable<any> {

@@ -540,12 +540,12 @@ export class LigaViewComponent implements OnInit {
           
           const catNombre = this.categoriaActualFixture?.nombre;
           Swal.fire({
-            title: this.filtroCategoriaFixtureId ? `¡Fixture (${catNombre}) & Semana 1 Creados!` : '¡Fixture General & Semana 1 Creados!',
-            text: this.filtroCategoriaFixtureId 
-              ? `Se agendó la Jornada 1 para ${catNombre}.` 
-              : `Se agendó la Jornada 1 para las ${this.liga?.categorias?.length || 0} categorías de la liga.`,
+            title: this.filtroCategoriaFixtureId ? `¡Fixture (${catNombre}) Generado en Borrador!` : '¡Fixture General Generado en Borrador!',
+            text: (this.filtroCategoriaFixtureId
+              ? `Se agendó la Jornada 1 para ${catNombre} en modo privado.`
+              : `Se agendó la Jornada 1 para las ${this.liga?.categorias?.length || 0} categorías en modo privado.`) + ' Revísalo y haz clic en "📢 Publicar Fixture" cuando esté listo para los jugadores.',
             icon: 'success',
-            timer: 2500,
+            timer: 3500,
             showConfirmButton: false
           });
         }
@@ -1472,10 +1472,10 @@ export class LigaViewComponent implements OnInit {
 
       this.modoSimulacionPlayoffs = false;
       Swal.fire({
-        title: '🏆 ¡Playoffs Creados y Programados!',
-        text: (res.mensaje || 'Cuadro de Playoffs creado exitosamente.') + msgExtra,
+        title: '🏆 ¡Fase Final Creada en Borrador!',
+        text: (res.mensaje || 'Cuadro de Playoffs creado en borrador.') + msgExtra + ' Revísalo y pulsa "📢 Publicar Fase Final" cuando esté listo.',
         icon: 'success',
-        timer: 3000,
+        timer: 3500,
         showConfirmButton: false
       });
       this.cargarLiga();
@@ -2142,6 +2142,125 @@ export class LigaViewComponent implements OnInit {
             Swal.fire('Error', 'Error de servidor al actualizar los contrincantes.', 'error');
           }
         });
+      }
+    });
+  }
+
+  isFixturePublicadoCat(cat: any): boolean {
+    if (!cat) return true;
+    return cat.fixture_publicado === undefined || cat.fixture_publicado === true || cat.fixture_publicado === 1 || cat.fixture_publicado === '1';
+  }
+
+  isPlayoffsPublicadoCat(cat: any): boolean {
+    if (!cat) return true;
+    return cat.playoffs_publicado === undefined || cat.playoffs_publicado === true || cat.playoffs_publicado === 1 || cat.playoffs_publicado === '1';
+  }
+
+  get fixtureActualEstaEnBorrador(): boolean {
+    if (!this.liga?.categorias) return false;
+    if (this.filtroCategoriaFixtureId) {
+      const c = this.categoriaActualFixture;
+      return !!(c && c.jornadas && c.jornadas.length > 0 && !this.isFixturePublicadoCat(c));
+    }
+    return this.liga.categorias.some((c: any) => c.jornadas && c.jornadas.length > 0 && !this.isFixturePublicadoCat(c));
+  }
+
+  get cantidadCategoriasFixtureBorrador(): number {
+    if (!this.liga?.categorias) return 0;
+    return this.liga.categorias.filter((c: any) => c.jornadas && c.jornadas.length > 0 && !this.isFixturePublicadoCat(c)).length;
+  }
+
+  confirmarPublicarFixture(tipo: 'fixture' | 'playoffs', publicar: boolean, categoriaId?: number): void {
+    const targetCatId = categoriaId !== undefined
+      ? categoriaId
+      : (tipo === 'playoffs' ? this.categoriaActual?.id : (this.filtroCategoriaFixtureId || undefined));
+    const targetCat = targetCatId ? this.liga?.categorias?.find((c: any) => c.id === targetCatId) : null;
+    const alcanceTexto = targetCat
+      ? `la categoría <strong>${targetCat.nombre}</strong>`
+      : `<strong>todas las categorías</strong> de la liga`;
+    const nombreTipo = tipo === 'playoffs' ? 'Fase Final (Playoffs)' : 'Fixture';
+
+    if (publicar) {
+      Swal.fire({
+        title: `📢 ¿Publicar ${nombreTipo}?`,
+        html: `
+          <div style="text-align:left; font-size:0.9rem; color:#334155;">
+            <p style="margin:0 0 12px 0;">
+              El ${nombreTipo} de ${alcanceTexto} pasará a ser <strong>visible para todos los jugadores</strong> en la app y en sus próximos partidos.
+            </p>
+            <label style="display:flex; align-items:center; gap:8px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px 12px; cursor:pointer; font-size:0.83rem; font-weight:700; color:#166534;">
+              <input type="checkbox" id="swal-pub-notificar" checked style="width:17px; height:17px; accent-color:#16a34a;" />
+              <span>🔔 Enviar notificación (push y correo) a los jugadores con partido programado</span>
+            </label>
+          </div>
+        `,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#16a34a',
+        cancelButtonColor: '#94a3b8',
+        confirmButtonText: `📢 Sí, Publicar ${nombreTipo}`,
+        cancelButtonText: 'Cancelar',
+        reverseButtons: true,
+        preConfirm: () => {
+          const notificar = (document.getElementById('swal-pub-notificar') as HTMLInputElement)?.checked ?? true;
+          return { notificar };
+        }
+      }).then((resConfirm) => {
+        if (resConfirm.isConfirmed) {
+          const notificar = resConfirm.value?.notificar ?? true;
+          this.ejecutarPublicarFixture(tipo, true, notificar, targetCatId);
+        }
+      });
+    } else {
+      Swal.fire({
+        title: `🔒 ¿Pasar ${nombreTipo} a Borrador?`,
+        html: `<p style="color:#334155; font-size:0.9rem;">El ${nombreTipo} de ${alcanceTexto} dejará de ser visible para los jugadores hasta que vuelvas a publicarlo. No se borrará ningún partido ni horario.</p>`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d97706',
+        cancelButtonColor: '#94a3b8',
+        confirmButtonText: '🔒 Sí, pasar a Borrador',
+        cancelButtonText: 'Cancelar',
+        reverseButtons: true
+      }).then((resConfirm) => {
+        if (resConfirm.isConfirmed) {
+          this.ejecutarPublicarFixture(tipo, false, false, targetCatId);
+        }
+      });
+    }
+  }
+
+  private ejecutarPublicarFixture(tipo: 'fixture' | 'playoffs', publicar: boolean, notificar: boolean, categoriaId?: number): void {
+    Swal.fire({
+      title: publicar ? '📢 Publicando...' : '🔒 Pasando a borrador...',
+      text: publicar && notificar ? 'Activando visibilidad y enviando notificaciones a los jugadores.' : 'Actualizando estado de publicación.',
+      allowOutsideClick: false,
+      didOpen: () => { Swal.showLoading(); }
+    });
+
+    this.ligaService.publicarFixture({
+      liga_id: categoriaId ? undefined : this.ligaId,
+      categoria_id: categoriaId,
+      tipo,
+      publicar,
+      notificar
+    }).subscribe({
+      next: (res) => {
+        if (res && res.success) {
+          Swal.fire({
+            title: publicar ? '✅ ¡Publicado!' : '🔒 En Borrador',
+            text: res.mensaje || (publicar ? 'Ya es visible para los jugadores.' : 'Oculto para los jugadores.'),
+            icon: 'success',
+            timer: 2600,
+            showConfirmButton: false
+          });
+          this.cargarLiga();
+        } else {
+          Swal.fire('Atención', res?.error || 'No se pudo actualizar el estado de publicación.', 'warning');
+        }
+      },
+      error: () => {
+        Swal.fire('Error', 'Error de servidor al actualizar la publicación.', 'error');
       }
     });
   }
