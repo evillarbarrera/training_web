@@ -1601,11 +1601,11 @@ export class LigaViewComponent implements OnInit {
             `<option value="${opt.id}" ${opt.id === +teamId ? 'selected' : ''}>${escHtml(opt.nombre)}</option>`
           ).join('');
           const byeTag = isBye
-            ? `<span style="font-size:0.62rem; font-weight:800; color:#b45309; background:#fef3c7; border:1px solid #fcd34d; border-radius:4px; padding:1px 4px; flex-shrink:0;">BYE</span>`
+            ? `<span style="font-size:0.6rem; font-weight:800; color:#b45309; background:#fef3c7; border:1px solid #fcd34d; border-radius:4px; padding:1px 4px; flex-shrink:0; letter-spacing:0.02em;">BYE</span>`
             : '';
           return `
-            <div style="display:flex; align-items:center; gap:4px; flex:1; min-width:0;">
-              <select class="swal-match-team-select" data-match-idx="${mIdx}" data-slot="${slot}" style="width:100%; min-width:0; height:28px; border-radius:7px; border:1px solid ${crucesModificados ? '#93c5fd' : '#cbd5e1'}; background:#ffffff; padding:0 6px; font-size:0.74rem; font-weight:700; color:#0f172a; cursor:pointer;">
+            <div style="display:flex; align-items:center; gap:4px; min-width:0; width:100%;">
+              <select class="swal-match-team-select" data-match-idx="${mIdx}" data-slot="${slot}" style="width:100%; min-width:0; height:30px; border-radius:7px; border:1px solid ${crucesModificados ? '#60a5fa' : '#cbd5e1'}; background:#ffffff; padding:0 6px; font-size:0.74rem; font-weight:700; color:#0f172a; cursor:pointer; text-overflow:ellipsis;">
                 ${optsHtml}
               </select>
               ${byeTag}
@@ -1613,7 +1613,7 @@ export class LigaViewComponent implements OnInit {
           `;
         }
 
-        return `<span style="flex:1; min-width:0; font-weight:600; color:#64748b; font-style:italic; font-size:0.73rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; ${slot === 2 ? 'text-align:right;' : ''}" title="${escHtml(teamName)}">${escHtml(teamName || 'Por definir')}</span>`;
+        return `<span style="display:block; min-width:0; width:100%; font-weight:600; color:#64748b; font-style:italic; font-size:0.72rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:7px; padding:5px 8px; box-sizing:border-box; ${slot === 2 ? 'text-align:right;' : ''}" title="${escHtml(teamName)}">${escHtml(teamName || 'Por definir')}</span>`;
       };
 
       const construirSimulacionHtml = (): string => {
@@ -1630,14 +1630,12 @@ export class LigaViewComponent implements OnInit {
         const finalMatches = indexed.filter(x => x.m.ronda_playoff === 'Final');
 
         const rowMatch = (label: string, m: any, mIdx: number, dest: string = '') => `
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:5px 8px; margin-bottom:5px; font-size:0.76rem;">
-            <span style="font-weight:800; color:#475569; min-width:68px; font-size:0.7rem; flex-shrink:0;">${label}</span>
-            <div style="flex:1; display:flex; align-items:center; justify-content:space-between; gap:6px; min-width:0;">
-              ${construirSlotHtml(m, mIdx, 1)}
-              <span style="font-weight:800; color:#94a3b8; font-size:0.68rem; flex-shrink:0;">VS</span>
-              ${construirSlotHtml(m, mIdx, 2)}
-            </div>
-            ${dest ? `<span style="font-size:0.66rem; font-weight:700; color:#2563eb; background:#eff6ff; padding:2px 6px; border-radius:5px; white-space:nowrap; flex-shrink:0;">→ ${dest}</span>` : ''}
+          <div style="display:grid; grid-template-columns: 58px 1fr 24px 1fr ${dest ? '48px' : ''}; align-items:center; gap:6px; background:#ffffff; border:1px solid #e2e8f0; border-radius:9px; padding:6px 8px; margin-bottom:6px; box-shadow:0 1px 2px rgba(15,23,42,0.03);">
+            <span style="font-weight:800; color:#475569; font-size:0.69rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${label}</span>
+            ${construirSlotHtml(m, mIdx, 1)}
+            <span style="font-weight:900; color:#94a3b8; font-size:0.64rem; text-align:center; background:#f1f5f9; border-radius:5px; padding:3px 0;">VS</span>
+            ${construirSlotHtml(m, mIdx, 2)}
+            ${dest ? `<span style="font-size:0.64rem; font-weight:800; color:#2563eb; background:#eff6ff; border:1px solid #dbeafe; padding:3px 4px; border-radius:6px; text-align:center; white-space:nowrap;">→ ${dest}</span>` : ''}
           </div>
         `;
 
@@ -1645,66 +1643,69 @@ export class LigaViewComponent implements OnInit {
         if (est.directos > 0) {
           const destFase = est.targetFase || 'siguiente fase';
           if (est.n > 16) {
-            badgeDirectos = `${est.directos} Directos a ${destFase} (BYE) + ${playInMatches.length} en 16avos`;
+            badgeDirectos = `${est.directos} BYE a ${destFase} · ${playInMatches.length} en 16avos`;
           } else if (est.n > 8) {
-            badgeDirectos = `${est.directos} Directos a ${destFase} (BYE) + ${octavosMatches.length} en Octavos`;
+            badgeDirectos = `${est.directos} BYE a ${destFase} · ${octavosMatches.length} en Octavos`;
           } else if (est.n > 4) {
-            badgeDirectos = `${est.directos} Directos a ${destFase} (BYE) + ${cuartosMatches.length} en Cuartos`;
+            badgeDirectos = `${est.directos} BYE a ${destFase} · ${cuartosMatches.length} en 4tos`;
           } else {
-            badgeDirectos = `${est.directos} Directos a ${destFase} (BYE)`;
+            badgeDirectos = `${est.directos} BYE a ${destFase}`;
           }
         } else if (playInMatches.length > 0) {
-          badgeDirectos = `${playInMatches.length} llave(s) 16avos + 8 Octavos`;
+          badgeDirectos = `${playInMatches.length} 16avos · 8 Octavos`;
         } else if (octavosMatches.length > 0) {
           badgeDirectos = `${octavosMatches.length} llaves de Octavos`;
         }
 
         let html = `
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding-bottom:8px; margin-bottom:8px; border-bottom:1px solid #e2e8f0;">
             <div>
-              <strong style="color:#1e3a8a; font-size:0.82rem;">✏️ Cruces de Fase Final (${est.n} de ${totalParejas} parejas)</strong>
-              <div style="font-size:0.71rem; color:#475569;">Puedes modificar los contrincantes en cada desplegable (si eliges una pareja ya ubicada, se intercambian automáticamente).</div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <strong style="color:#0f172a; font-size:0.84rem;">✏️ 3. Cruces y Contrincantes (${est.n}/${totalParejas})</strong>
+                <span style="font-size:0.68rem; font-weight:700; color:#1d4ed8; background:#dbeafe; padding:2px 8px; border-radius:99px;">
+                  ${badgeDirectos}
+                </span>
+              </div>
+              <div style="font-size:0.7rem; color:#64748b; margin-top:2px;">Cambia cualquier pareja en los desplegables (intercambio automático si ya está ubicada).</div>
             </div>
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              ${crucesModificados ? `<button type="button" id="swal-reset-cruces" style="font-size:0.7rem; font-weight:800; color:#b45309; background:#fef3c7; border:1px solid #fcd34d; padding:3px 8px; border-radius:99px; cursor:pointer;">🔄 Restablecer ranking</button>` : ''}
-              <span style="font-size:0.7rem; font-weight:700; color:#1d4ed8; background:#dbeafe; padding:2px 8px; border-radius:99px;">
-                ${badgeDirectos}
-              </span>
-            </div>
+            ${crucesModificados ? `<button type="button" id="swal-reset-cruces" style="font-size:0.7rem; font-weight:800; color:#b45309; background:#fef3c7; border:1px solid #fcd34d; padding:4px 10px; border-radius:8px; cursor:pointer; white-space:nowrap;">🔄 Restablecer ranking</button>` : ''}
           </div>
         `;
 
+        const sectionHeader = (title: string, color: string) =>
+          `<div style="font-weight:800; font-size:0.7rem; color:${color}; text-transform:uppercase; letter-spacing:0.04em; margin:10px 0 5px; display:flex; align-items:center; gap:6px;">${title}</div>`;
+
         if (playInMatches.length > 0) {
-          html += `<div style="font-weight:800; font-size:0.73rem; color:#7c3aed; text-transform:uppercase; letter-spacing:0.03em; margin:6px 0 4px;">🔥 Dieciseisavos de Final (${playInMatches.length} partido${playInMatches.length > 1 ? 's' : ''})</div>`;
+          html += sectionHeader(`🔥 Dieciseisavos de Final (${playInMatches.length})`, '#7c3aed');
           playInMatches.forEach(({ m, idx }, i) => {
-            html += rowMatch(`16avos #${i + 1}`, m, idx, m.meta_playoff?.next_bracket || 'Octavos');
+            html += rowMatch(`16avos #${i + 1}`, m, idx, m.meta_playoff?.next_bracket || 'Oct');
           });
         }
 
         if (octavosMatches.length > 0) {
-          html += `<div style="font-weight:800; font-size:0.73rem; color:#475569; text-transform:uppercase; letter-spacing:0.03em; margin:6px 0 4px;">⚡ Octavos de Final / Ronda Previa (${octavosMatches.length} partidos)</div>`;
+          html += sectionHeader(`⚡ Octavos de Final (${octavosMatches.length})`, '#334155');
           octavosMatches.forEach(({ m, idx }, i) => {
-            html += rowMatch(`Octavos #${i + 1}`, m, idx, m.meta_playoff?.next_bracket || '4tos');
+            html += rowMatch(`Oct #${i + 1}`, m, idx, m.meta_playoff?.next_bracket || '4tos');
           });
         }
 
         if (cuartosMatches.length > 0) {
-          html += `<div style="font-weight:800; font-size:0.73rem; color:#b45309; text-transform:uppercase; letter-spacing:0.03em; margin:8px 0 4px;">👑 Cuartos de Final (${cuartosMatches.length} llave${cuartosMatches.length > 1 ? 's' : ''})</div>`;
+          html += sectionHeader(`👑 Cuartos de Final (${cuartosMatches.length})`, '#b45309');
           cuartosMatches.forEach(({ m, idx }, i) => {
-            html += rowMatch(`Cuartos Q${i + 1}`, m, idx, m.meta_playoff?.next_bracket || 'Semis');
+            html += rowMatch(`4tos Q${i + 1}`, m, idx, m.meta_playoff?.next_bracket || 'Semis');
           });
         }
 
         const semisConEquipos = semisMatches.some(({ m }) => m.pareja1_id || m.pareja2_id);
         if (semisMatches.length > 0 && (cuartosMatches.length === 0 || semisConEquipos)) {
-          html += `<div style="font-weight:800; font-size:0.73rem; color:#475569; text-transform:uppercase; letter-spacing:0.03em; margin:8px 0 4px;">🏆 Semifinales${cuartosMatches.length === 0 ? ' Directas' : ' (con BYEs)'}</div>`;
+          html += sectionHeader(`🏆 Semifinales${cuartosMatches.length === 0 ? ' Directas' : ' (con BYEs)'}`, '#0f172a');
           semisMatches.forEach(({ m, idx }, i) => {
-            html += rowMatch(`Semifinal S${i + 1}`, m, idx, 'Final');
+            html += rowMatch(`Semi S${i + 1}`, m, idx, 'Final');
           });
         }
 
         if (cuartosMatches.length === 0 && semisMatches.length === 0 && finalMatches.length > 0) {
-          html += `<div style="font-weight:800; font-size:0.73rem; color:#b45309; text-transform:uppercase; letter-spacing:0.03em; margin:8px 0 4px;">🏆 Gran Final Directa</div>`;
+          html += sectionHeader(`🏆 Gran Final Directa`, '#b45309');
           finalMatches.forEach(({ m, idx }) => {
             html += rowMatch('Final', m, idx);
           });
@@ -1720,9 +1721,9 @@ export class LigaViewComponent implements OnInit {
 
         if (fueraDelCorte.length > 0) {
           const elimStr = fueraDelCorte.map((e: any) => escHtml(e.nombre)).join(' · ');
-          html += `<div style="margin-top:6px; font-size:0.72rem; color:#dc2626;"><strong>Fuera del corte (${fueraDelCorte.length}):</strong> ${elimStr}</div>`;
+          html += `<div style="margin-top:8px; padding:7px 10px; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; font-size:0.71rem; color:#b91c1c;"><strong>Fuera del corte (${fueraDelCorte.length}):</strong> ${elimStr}</div>`;
         } else {
-          html += `<div style="margin-top:6px; font-size:0.72rem; color:#15803d; font-weight:700;">✅ ¡Las ${idsEnCuadro.size} parejas entran al cuadro eliminatorio!</div>`;
+          html += `<div style="margin-top:8px; padding:7px 10px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; font-size:0.71rem; color:#15803d; font-weight:700;">✅ ¡Todas las ${idsEnCuadro.size} parejas participan en la Fase Final!</div>`;
         }
 
         return html;
@@ -1732,24 +1733,20 @@ export class LigaViewComponent implements OnInit {
         const diasChecks = diasTodos.map(d => {
           const checked = catDias.includes(d) ? 'checked' : '';
           return `
-            <label style="display:inline-flex; align-items:center; gap:3px; font-size:0.72rem; font-weight:700; background:#ffffff; border:1px solid #cbd5e1; border-radius:7px; padding:3px 7px; cursor:pointer;">
-              <input type="checkbox" class="swal-fase-dia-${idx}" value="${d}" ${checked} style="margin:0;" />
-              ${d.slice(0, 3)}
+            <label style="display:flex; align-items:center; justify-content:center; gap:3px; font-size:0.68rem; font-weight:700; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:4px 2px; cursor:pointer; user-select:none;">
+              <input type="checkbox" class="swal-fase-dia-${idx}" value="${d}" ${checked} style="margin:0; width:12px; height:12px; accent-color:#16a34a;" />
+              <span>${d.slice(0, 3)}</span>
             </label>
           `;
         }).join('');
 
         return `
-          <div class="swal-fase-row" data-ronda="${rondaKey}" data-idx="${idx}" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:9px 11px; margin-bottom:7px;">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
-              <strong style="font-size:0.78rem; color:#0f172a;">${label}</strong>
-              <div style="display:flex; align-items:center; gap:6px;">
-                <span style="font-size:0.72rem; font-weight:700; color:#475569;">Semana / Inicio:</span>
-                <input type="date" id="swal-fase-fecha-${idx}" value="${defaultDate}" style="height:28px; border-radius:7px; border:1px solid #cbd5e1; padding:0 8px; font-size:0.75rem; font-weight:700; color:#0f172a;" />
-              </div>
+          <div class="swal-fase-row" data-ronda="${rondaKey}" data-idx="${idx}" style="background:#ffffff; border:1px solid #dcfce7; border-radius:10px; padding:8px 10px; margin-bottom:7px; box-shadow:0 1px 2px rgba(15,23,42,0.03);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+              <strong style="font-size:0.75rem; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${label}</strong>
+              <input type="date" id="swal-fase-fecha-${idx}" value="${defaultDate}" title="Fecha de inicio de esta fase" style="height:27px; border-radius:7px; border:1px solid #cbd5e1; padding:0 6px; font-size:0.72rem; font-weight:700; color:#0f172a; background:#f8fafc; flex-shrink:0;" />
             </div>
-            <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
-              <span style="font-size:0.7rem; font-weight:800; color:#64748b; margin-right:3px;">Días:</span>
+            <div style="display:grid; grid-template-columns: repeat(7, 1fr); gap:4px;">
               ${diasChecks}
             </div>
           </div>
@@ -1760,19 +1757,19 @@ export class LigaViewComponent implements OnInit {
         const est = this.generarEstructuraPlayoffs(list, reqClasificados, reqDirectos);
         const fasesActivas: { ronda: string; label: string }[] = [];
         if (est.matches.some(m => m.ronda_playoff === 'Dieciseisavos de Final' || m.ronda_playoff === 'Repechaje (Play-In)')) {
-          fasesActivas.push({ ronda: 'Dieciseisavos de Final', label: '🔥 Fase 0: Dieciseisavos de Final' });
+          fasesActivas.push({ ronda: 'Dieciseisavos de Final', label: '🔥 Dieciseisavos' });
         }
         if (est.matches.some(m => m.ronda_playoff === 'Octavos de Final')) {
-          fasesActivas.push({ ronda: 'Octavos de Final', label: '1️⃣ Fase 1: Octavos de Final / Ronda Previa' });
+          fasesActivas.push({ ronda: 'Octavos de Final', label: '1️⃣ Octavos / Previa' });
         }
         if (est.matches.some(m => m.ronda_playoff === 'Cuartos de Final')) {
-          fasesActivas.push({ ronda: 'Cuartos de Final', label: '2️⃣ Fase 2: Cuartos de Final' });
+          fasesActivas.push({ ronda: 'Cuartos de Final', label: '2️⃣ Cuartos de Final' });
         }
         if (est.matches.some(m => m.ronda_playoff === 'Semifinales')) {
-          fasesActivas.push({ ronda: 'Semifinales', label: '3️⃣ Fase 3: Semifinales' });
+          fasesActivas.push({ ronda: 'Semifinales', label: '3️⃣ Semifinales' });
         }
         if (est.matches.some(m => m.ronda_playoff === 'Final')) {
-          fasesActivas.push({ ronda: 'Final', label: '🏆 Fase 4: Gran Final' });
+          fasesActivas.push({ ronda: 'Final', label: '🏆 Gran Final' });
         }
 
         return fasesActivas.map((f, i) => renderFaseRow(i, f.ronda, f.label, addDaysIso(baseTodayIso, i * 7))).join('');
@@ -1780,12 +1777,12 @@ export class LigaViewComponent implements OnInit {
 
       const canchasChecksHtml = canchasClub.length > 0
         ? canchasClub.map((c: any) => `
-            <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.74rem; font-weight:700; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:4px 8px; cursor:pointer;">
-              <input type="checkbox" class="swal-playoff-cancha" value="${c.id}" checked style="margin:0;" />
-              📍 ${c.nombre}
+            <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.71rem; font-weight:700; background:#f8fafc; border:1px solid #cbd5e1; border-radius:7px; padding:3px 7px; cursor:pointer;">
+              <input type="checkbox" class="swal-playoff-cancha" value="${c.id}" checked style="margin:0; width:12px; height:12px; accent-color:#16a34a;" />
+              <span>📍 ${escHtml(c.nombre)}</span>
             </label>
           `).join('')
-        : `<span style="font-size:0.74rem; color:#64748b;">Se asignarán automáticamente las canchas activas del club.</span>`;
+        : `<span style="font-size:0.72rem; color:#64748b;">Se asignarán automáticamente las canchas activas del club.</span>`;
 
       const construirOpcionesDirectosHtml = (reqClasificados: number, selectedVal: number): string => {
         const tVal = reqClasificados >= 999 || reqClasificados > totalParejas ? totalParejas : reqClasificados;
@@ -1795,19 +1792,32 @@ export class LigaViewComponent implements OnInit {
 
       Swal.fire({
         title: '🏆 Configurar y Programar Fase Final',
-        width: '780px',
+        width: 'min(1060px, 95vw)',
         html: `
-          <div style="text-align: left; font-size: 0.9rem; color: #334155; font-family: inherit;">
-            <p style="margin-bottom: 12px; font-size: 0.85rem; color: #64748b;">
-              Configura el cuadro de eliminación directa y define los días, horarios y canchas de cada fase para <strong>${cat.nombre}</strong> (${totalParejas} parejas):
-            </p>
-            
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+          <style>
+            .pb-po-workspace { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; align-items: start; }
+            @media (max-width: 860px) { .pb-po-workspace { grid-template-columns: 1fr; } }
+          </style>
+          <div style="text-align: left; font-size: 0.88rem; color: #334155; font-family: inherit;">
+
+            <!-- BARRA CONTEXTUAL -->
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px; padding:8px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="font-weight:800; color:#0f172a; font-size:0.86rem;">🏷️ ${escHtml(cat.nombre)}</span>
+                <span style="font-size:0.73rem; font-weight:700; color:#475569; background:#e2e8f0; padding:2px 8px; border-radius:99px;">👥 ${totalParejas} parejas</span>
+              </div>
+              <span style="font-size:0.72rem; font-weight:700; color:#92400e; background:#fef3c7; border:1px solid #fcd34d; padding:3px 9px; border-radius:99px;">
+                🔒 Se creará en Borrador (privado hasta publicar)
+              </span>
+            </div>
+
+            <!-- FILA SUPERIOR: REGLAS DEL CUADRO (1 Y 2) -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:10px 12px;">
               <div>
-                <label style="font-weight: 800; font-size: 0.78rem; color: #0f172a; display: block; margin-bottom: 5px;">
-                  1️⃣ Parejas que Clasifican:
+                <label style="font-weight: 800; font-size: 0.76rem; color: #0f172a; display: block; margin-bottom: 5px;">
+                  1️⃣ Parejas que Clasifican
                 </label>
-                <select id="swal-total-clasifican" class="swal2-input" style="width: 100%; margin: 0; font-weight: 700; font-size: 0.83rem; height: 40px; border-radius: 10px; border-color: #cbd5e1; padding: 0 10px;">
+                <select id="swal-total-clasifican" style="width: 100%; margin: 0; font-weight: 700; font-size: 0.81rem; height: 38px; border-radius: 9px; border: 1.5px solid #cbd5e1; padding: 0 10px; background:#f8fafc; color:#0f172a; box-sizing:border-box; cursor:pointer;">
                   <option value="999" ${defaultClasifican >= 999 ? 'selected' : ''}>Todas las parejas (${totalParejas})</option>
                   ${totalParejas >= 32 ? `<option value="32" ${defaultClasifican === 32 ? 'selected' : ''}>Top 32 (16avos completos)</option>` : ''}
                   ${totalParejas >= 24 ? `<option value="24" ${defaultClasifican === 24 ? 'selected' : ''}>Top 24 (8 BYE a Octavos + 8 en 16avos)</option>` : ''}
@@ -1824,51 +1834,62 @@ export class LigaViewComponent implements OnInit {
               </div>
 
               <div>
-                <label style="font-weight: 800; font-size: 0.78rem; color: #0f172a; display: block; margin-bottom: 5px;">
-                  2️⃣ Pases Directos (BYE a siguiente fase):
+                <label style="font-weight: 800; font-size: 0.76rem; color: #0f172a; display: block; margin-bottom: 5px;">
+                  2️⃣ Pases Directos (BYE a siguiente fase)
                 </label>
-                <select id="swal-directos-cuartos" class="swal2-input" style="width: 100%; margin: 0; font-weight: 700; font-size: 0.83rem; height: 40px; border-radius: 10px; border-color: #cbd5e1; padding: 0 10px;">
+                <select id="swal-directos-cuartos" style="width: 100%; margin: 0; font-weight: 700; font-size: 0.81rem; height: 38px; border-radius: 9px; border: 1.5px solid #cbd5e1; padding: 0 10px; background:#f8fafc; color:#0f172a; box-sizing:border-box; cursor:pointer;">
                   ${construirOpcionesDirectosHtml(defaultClasifican, defaultDirectos)}
                 </select>
               </div>
             </div>
 
-            <!-- SECCIÓN 3: PROGRAMACIÓN DE SEMANA, DÍAS, HORARIOS Y CANCHAS POR FASE -->
-            <div style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 12px; margin-bottom: 12px;">
-              <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer; margin-bottom:8px;">
-                <span style="font-weight:800; font-size:0.83rem; color:#14532d;">📅 3️⃣ Definir Semana, Días, Horarios y Canchas por cada Fase</span>
-                <input type="checkbox" id="swal-programar-ahora" checked style="width:18px; height:18px; accent-color:#16a34a;" />
-              </label>
+            <!-- ESPACIO DE TRABAJO 2 COLUMNAS: IZQUIERDA CRUCES EDITABLES | DERECHA PROGRAMACIÓN -->
+            <div class="pb-po-workspace">
 
-              <div id="swal-programacion-container">
-                <div id="swal-fases-list">
-                  ${construirFasesProgramacionHtml(defaultClasifican, defaultDirectos)}
-                </div>
+              <!-- COLUMNA IZQUIERDA: CRUCES Y CONTRINCANTES -->
+              <div id="swal-preview-box" style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px; font-size: 0.8rem; color: #1e293b; line-height: 1.35; max-height: 430px; overflow-y: auto;">
+                ${construirSimulacionHtml()}
+              </div>
 
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:8px; background:#ffffff; border:1px solid #dcfce7; border-radius:10px; padding:9px 11px;">
+              <!-- COLUMNA DERECHA: PROGRAMACIÓN DE SEMANAS, DÍAS, HORARIOS Y CANCHAS -->
+              <div style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 12px;">
+                <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; padding-bottom:8px; margin-bottom:8px; border-bottom:1px solid #bbf7d0;">
                   <div>
-                    <label style="font-weight:800; font-size:0.73rem; color:#0f172a; display:block; margin-bottom:4px;">⏰ Horarios (bloques de 90 min):</label>
-                    <input type="text" id="swal-playoff-horarios" value="18:00, 19:30, 21:00" style="width:100%; height:32px; border-radius:7px; border:1px solid #cbd5e1; padding:0 8px; font-size:0.76rem; font-weight:700; color:#0f172a; box-sizing:border-box;" />
+                    <div style="font-weight:800; font-size:0.82rem; color:#14532d;">📅 4. Programación de Canchas</div>
+                    <div style="font-size:0.69rem; color:#166534;">Define horarios, canchas y semana por fase</div>
                   </div>
-                  <div>
-                    <label style="font-weight:800; font-size:0.73rem; color:#0f172a; display:block; margin-bottom:4px;">🏟️ Canchas a utilizar:</label>
-                    <div style="display:flex; flex-wrap:wrap; gap:4px; max-height:60px; overflow-y:auto;">
-                      ${canchasChecksHtml}
+                  <input type="checkbox" id="swal-programar-ahora" checked style="width:18px; height:18px; accent-color:#16a34a; cursor:pointer; flex-shrink:0;" />
+                </label>
+
+                <div id="swal-programacion-container">
+                  <!-- Horarios y Canchas arriba para acceso rápido -->
+                  <div style="background:#ffffff; border:1px solid #dcfce7; border-radius:10px; padding:9px 10px; margin-bottom:9px;">
+                    <div style="margin-bottom:8px;">
+                      <label style="font-weight:800; font-size:0.71rem; color:#0f172a; display:block; margin-bottom:3px;">⏰ Horarios (bloques de 90 min):</label>
+                      <input type="text" id="swal-playoff-horarios" value="18:00, 19:30, 21:00" style="width:100%; height:30px; border-radius:7px; border:1px solid #cbd5e1; padding:0 8px; font-size:0.75rem; font-weight:700; color:#0f172a; box-sizing:border-box; background:#f8fafc;" />
                     </div>
+                    <div>
+                      <label style="font-weight:800; font-size:0.71rem; color:#0f172a; display:block; margin-bottom:4px;">🏟️ Canchas a utilizar:</label>
+                      <div style="display:flex; flex-wrap:wrap; gap:4px; max-height:64px; overflow-y:auto;">
+                        ${canchasChecksHtml}
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Fechas y días por cada fase -->
+                  <div id="swal-fases-list" style="max-height: 250px; overflow-y: auto; padding-right: 2px;">
+                    ${construirFasesProgramacionHtml(defaultClasifican, defaultDirectos)}
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div id="swal-preview-box" style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px; font-size: 0.8rem; color: #1e293b; line-height: 1.4; max-height: 280px; overflow-y: auto;">
-              ${construirSimulacionHtml()}
             </div>
           </div>
         `,
         showCancelButton: true,
         confirmButtonColor: '#0f172a',
         cancelButtonColor: '#94a3b8',
-        confirmButtonText: '⚡ Confirmar Cuadro y Agendar Canchas',
+        confirmButtonText: '🔒 Crear Borrador y Agendar Canchas',
         cancelButtonText: 'Cancelar',
         reverseButtons: true,
         didOpen: () => {
@@ -1878,10 +1899,16 @@ export class LigaViewComponent implements OnInit {
           const fasesListBox = document.getElementById('swal-fases-list');
           const chkProg = document.getElementById('swal-programar-ahora') as HTMLInputElement;
           const progContainer = document.getElementById('swal-programacion-container');
+          const confirmBtn = Swal.getConfirmButton();
 
           chkProg?.addEventListener('change', () => {
             if (progContainer) {
               progContainer.style.display = chkProg.checked ? 'block' : 'none';
+            }
+            if (confirmBtn) {
+              confirmBtn.textContent = chkProg.checked
+                ? '🔒 Crear Borrador y Agendar Canchas'
+                : '🔒 Crear Cuadro en Borrador';
             }
           });
 
