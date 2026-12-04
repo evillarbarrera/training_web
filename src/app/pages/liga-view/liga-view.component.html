@@ -931,6 +931,38 @@
           <!-- COLUMNA DERECHA: Información y Partidos de la Jornada Seleccionada -->
           <div class="fixture-right-content">
 
+            <!-- BANNER DE ESTADO DE PUBLICACIÓN DEL FIXTURE (BORRADOR / PUBLICADO) -->
+            <div *ngIf="hasAnyFixture && (!filtroCategoriaFixtureId || (categoriaActualFixture?.jornadas?.length || 0) > 0)" class="animate-in" style="margin-bottom: 16px;">
+              <!-- Estado BORRADOR (No publicado a usuarios) -->
+              <div *ngIf="fixtureActualEstaEnBorrador" style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 1.5px solid #f59e0b; border-radius: 16px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.12);">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <span style="font-size: 1.5rem;">🔒</span>
+                  <div>
+                    <div style="font-weight: 800; color: #92400e; font-size: 0.94rem;">
+                      Fixture en Borrador (Privado — No visible para jugadores)
+                    </div>
+                    <div style="font-size: 0.8rem; color: #78350f; font-weight: 600;">
+                      Revisa los partidos, horarios y canchas. Cuando todo esté listo, publícalo para que los usuarios puedan verlo y recibir sus notificaciones.
+                    </div>
+                  </div>
+                </div>
+                <button type="button" (click)="confirmarPublicarFixture('fixture', true)" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); color: #ffffff; border: none; border-radius: 12px; padding: 10px 18px; font-weight: 800; font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3); white-space: nowrap;">
+                  📢 Publicar Fixture {{ categoriaActualFixture ? '(' + categoriaActualFixture.nombre + ')' : 'General' }}
+                </button>
+              </div>
+
+              <!-- Estado PUBLICADO -->
+              <div *ngIf="!fixtureActualEstaEnBorrador" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 700; color: #166534;">
+                  <span>✅</span>
+                  <span>Fixture Publicado — Visible para los jugadores{{ categoriaActualFixture ? ' de ' + categoriaActualFixture.nombre : '' }}.</span>
+                </div>
+                <button *ngIf="esAdminClub" type="button" (click)="confirmarPublicarFixture('fixture', false)" style="background: #ffffff; color: #b45309; border: 1px solid #fcd34d; border-radius: 9px; padding: 5px 12px; font-weight: 700; font-size: 0.76rem; cursor: pointer;">
+                  🔒 Pasar a Borrador
+                </button>
+              </div>
+            </div>
+
             <!-- Estado vacío cuando la categoría filtrada no tiene fixture -->
             <div *ngIf="filtroCategoriaFixtureId && categoriaActualFixture as cEmpty" class="animate-in" style="background: #ffffff; border: 1.5px dashed #cbd5e1; border-radius: 20px; padding: 40px 24px; text-align: center; margin-bottom: 20px;" [hidden]="cEmpty.jornadas && cEmpty.jornadas.length > 0">
               <div style="font-size: 3rem; margin-bottom: 12px;">🎾</div>
@@ -1100,10 +1132,13 @@
                 </div>
               </div>
 
-              <div class="card-footer-actions">
+              <div class="card-footer-actions" style="flex-direction: column; align-items: stretch; gap: 8px;">
                 <button class="btn-primary-neon-hero" (click)="generarFixtureConParametros()" [disabled]="genLoading" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
-                  {{ genLoading ? 'Reservando Canchas y Agendando...' : '💾 Guardar y Aplicar Programación (Reservar Canchas & Notificar)' }}
+                  {{ genLoading ? 'Generando Borrador y Agendando...' : '💾 Generar Fixture en Borrador (Revisar antes de Publicar)' }}
                 </button>
+                <small style="text-align: center; color: #64748b; font-size: 0.78rem; font-weight: 600;">
+                  🔒 Se generará en modo privado (borrador) sin notificar a los jugadores. Podrás revisarlo y publicarlo cuando confirmes que está todo bien.
+                </small>
               </div>
             </div>
 
@@ -1298,6 +1333,36 @@
 
             <button class="btn-primary-neon-hero" style="font-size: 0.85rem; padding: 9px 18px;" (click)="generarPlayoffsCategoria()">
               ⚡ Configurar y Generar Playoffs
+            </button>
+          </div>
+        </div>
+
+        <!-- BANNER DE ESTADO DE PUBLICACIÓN DE FASE FINAL (BORRADOR / PUBLICADO) -->
+        <div *ngIf="tienePlayoffs && !modoSimulacionPlayoffs" class="animate-in" style="margin-bottom: 16px;">
+          <div *ngIf="!isPlayoffsPublicadoCat(categoriaActual)" style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 1.5px solid #f59e0b; border-radius: 16px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.12);">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span style="font-size: 1.5rem;">🔒</span>
+              <div>
+                <div style="font-weight: 800; color: #92400e; font-size: 0.94rem;">
+                  Fase Final en Borrador (Privado — No visible para jugadores)
+                </div>
+                <div style="font-size: 0.8rem; color: #78350f; font-weight: 600;">
+                  Revisa los cruces, contrincantes y horarios de {{ categoriaActual?.nombre }}. Publícala cuando esté todo listo.
+                </div>
+              </div>
+            </div>
+            <button type="button" (click)="confirmarPublicarFixture('playoffs', true)" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); color: #ffffff; border: none; border-radius: 12px; padding: 10px 18px; font-weight: 800; font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3); white-space: nowrap;">
+              📢 Publicar Fase Final
+            </button>
+          </div>
+
+          <div *ngIf="isPlayoffsPublicadoCat(categoriaActual)" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 700; color: #166534;">
+              <span>✅</span>
+              <span>Fase Final Publicada — Visible para los jugadores de {{ categoriaActual?.nombre }}.</span>
+            </div>
+            <button *ngIf="esAdminClub" type="button" (click)="confirmarPublicarFixture('playoffs', false)" style="background: #ffffff; color: #b45309; border: 1px solid #fcd34d; border-radius: 9px; padding: 5px 12px; font-weight: 700; font-size: 0.76rem; cursor: pointer;">
+              🔒 Pasar a Borrador
             </button>
           </div>
         </div>

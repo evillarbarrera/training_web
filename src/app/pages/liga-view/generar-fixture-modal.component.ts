@@ -141,7 +141,7 @@ import Swal from 'sweetalert2';
         <div class="modal-footer">
           <button class="btn-cancel" (click)="cancelar()" [disabled]="loading">Cancelar</button>
           <button class="btn-save" (click)="guardar()" [disabled]="loading">
-            {{ loading ? 'Generando...' : '⚡ Generar Fixture' }}
+            {{ loading ? 'Generando...' : '🔒 Generar en Borrador' }}
           </button>
         </div>
       </div>
@@ -456,10 +456,10 @@ export class GenerarFixtureModalComponent implements OnInit {
                     next: () => {
                       this.loading = false;
                       Swal.fire({
-                        title: '¡Fixture & Semana 1 Creados!',
-                        text: 'El fixture y los horarios de la primera semana han sido generados exitosamente.',
+                        title: '¡Fixture & Semana 1 en Borrador!',
+                        text: 'Se generó en modo privado sin notificar a los jugadores. Revísalo y haz clic en "📢 Publicar Fixture" cuando esté listo.',
                         icon: 'success',
-                        timer: 2500,
+                        timer: 3200,
                         showConfirmButton: false
                       });
                       this.cerrar.emit(true);
@@ -482,10 +482,10 @@ export class GenerarFixtureModalComponent implements OnInit {
           } else {
             this.loading = false;
             Swal.fire({
-              title: '¡Fixture Generado!',
-              text: 'Se han creado los grupos y partidos del fixture.',
+              title: '¡Fixture Generado en Borrador!',
+              text: 'Se crearon los grupos y partidos en modo privado. Revísalo y publícalo cuando esté listo.',
               icon: 'success',
-              timer: 2000,
+              timer: 2800,
               showConfirmButton: false
             });
             this.cerrar.emit(true);
