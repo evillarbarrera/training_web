@@ -410,6 +410,9 @@
                   <div class="cal-full-score-bar" *ngIf="m.estado === 'Jugado'">
                     🏆 {{ m.set1_p1 }}-{{ m.set1_p2 }} | {{ m.set2_p1 }}-{{ m.set2_p2 }} {{ m.set3_p1 > 0 ? '| ' + m.set3_p1 + '-' + m.set3_p2 : '' }}
                   </div>
+                  <div class="cal-full-score-bar" *ngIf="m.estado === 'Walkover'">
+                    ⚠️ {{ !m.pareja_ganadora_id ? ('Doble WO (' + (m.puntos_p1 ?? 1) + ' - ' + (m.puntos_p2 ?? 1) + ' pts)') : 'Walkover (WO)' }}
+                  </div>
 
                   <!-- Action Buttons -->
                   <div class="cal-card-actions">
@@ -1249,6 +1252,7 @@
                             <span class="name" [title]="m.pareja1_nombre">{{ m.pareja1_nombre }}</span>
                           </div>
                           <span class="score" *ngIf="m.estado === 'Jugado'">{{ m.set1_p1 }}-{{ m.set1_p2 }} | {{ m.set2_p1 }}-{{ m.set2_p2 }} {{ m.set3_p1 > 0 ? '| ' + m.set3_p1 + '-' + m.set3_p2 : '' }}</span>
+                          <span class="score" *ngIf="m.estado === 'Walkover'">{{ !m.pareja_ganadora_id ? ('Doble WO (+' + (m.puntos_p1 ?? 1) + ' pts)') : 'WO' }}</span>
                         </div>
 
                         <div class="match-vs-divider">
@@ -1262,7 +1266,7 @@
                             <span class="team-badge-num" [class.active]="m.pareja_ganadora_id === m.pareja2_id">2</span>
                             <span class="name" [title]="m.pareja2_nombre">{{ m.pareja2_nombre }}</span>
                           </div>
-                          <span class="pts-badge" *ngIf="m.estado === 'Jugado' && m.puntos_p2">+{{ m.puntos_p2 }} pts</span>
+                          <span class="pts-badge" *ngIf="(m.estado === 'Jugado' || (m.estado === 'Walkover' && !m.pareja_ganadora_id)) && m.puntos_p2 !== null && m.puntos_p2 !== undefined">+{{ m.puntos_p2 }} pts</span>
                         </div>
                       </div>
 
@@ -1912,6 +1916,7 @@
 <app-cargar-resultado-modal 
   *ngIf="partidoParaCargar" 
   [partido]="partidoParaCargar" 
+  [reglasPuntos]="liga?.reglas_puntos_json"
   (cerrar)="cerrarModalResultado($event)">
 </app-cargar-resultado-modal>
 

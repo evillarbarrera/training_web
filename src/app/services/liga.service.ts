@@ -26,6 +26,7 @@ export interface ReglasPuntos {
   puntos_victoria_decisivo: number;
   puntos_derrota_jugada: number;
   puntos_derrota_wo: number;
+  puntos_doble_wo?: number;
   criterios_desempate: string[];
   puntos_ranking_participacion?: number;
   puntos_ranking_primer_lugar?: number;
