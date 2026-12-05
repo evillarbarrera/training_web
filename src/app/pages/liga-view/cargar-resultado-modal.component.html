@@ -43,12 +43,37 @@
     <div *ngIf="esWO" class="wo-select-box">
       <label>¿Qué pareja NO SE PRESENTÓ (Perdedor WO)?</label>
       <select [(ngModel)]="parejaWoPerdedoraId" class="custom-select">
-        <option [value]="null">-- Seleccionar Perdedor WO --</option>
-        <option [value]="partido.pareja1_id">{{ partido.pareja1_nombre }}</option>
-        <option [value]="partido.pareja2_id">{{ partido.pareja2_nombre }}</option>
+        <option [ngValue]="null">-- Seleccionar Perdedor WO --</option>
+        <option [ngValue]="partido.pareja1_id">{{ partido.pareja1_nombre }}</option>
+        <option [ngValue]="partido.pareja2_id">{{ partido.pareja2_nombre }}</option>
+        <option [ngValue]="'ambas'">🤝 Ambas parejas / No se alcanzó a jugar (Doble WO)</option>
       </select>
-      <small style="display: block; margin-top: 6px; color: #b91c1c; font-weight: 600; font-size: 0.78rem;">
-        La pareja perdedora recibirá 0 puntos y 0 juegos. La pareja presente ganará automáticamente el partido por Walkover.
+
+      <div *ngIf="esDobleWO" style="margin-top: 14px; padding: 12px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px;">
+        <div style="font-weight: 800; font-size: 0.82rem; color: #9a3412; margin-bottom: 10px;">
+          ⚖️ Puntaje para ambas parejas (Doble WO)
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div>
+            <label style="display: block; font-size: 0.75rem; font-weight: 700; color: #334155; margin-bottom: 4px;">
+              {{ partido.pareja1_nombre }}
+            </label>
+            <input type="number" [(ngModel)]="puntosDobleWoP1" min="0" max="10" class="score-input" style="width: 100%;" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.75rem; font-weight: 700; color: #334155; margin-bottom: 4px;">
+              {{ partido.pareja2_nombre }}
+            </label>
+            <input type="number" [(ngModel)]="puntosDobleWoP2" min="0" max="10" class="score-input" style="width: 100%;" />
+          </div>
+        </div>
+        <small style="display: block; margin-top: 8px; color: #9a3412; font-weight: 600; font-size: 0.76rem;">
+          El partido quedará marcado como Walkover (sin ganador ni games) y se asignará el puntaje indicado a cada pareja (predefinido: {{ reglasPuntos?.puntos_doble_wo ?? 1 }} pt c/u).
+        </small>
+      </div>
+
+      <small *ngIf="!esDobleWO" style="display: block; margin-top: 6px; color: #b91c1c; font-weight: 600; font-size: 0.78rem;">
+        La pareja perdedora recibirá {{ reglasPuntos?.puntos_derrota_wo ?? 0 }} puntos y 0 juegos. La pareja presente ganará automáticamente el partido por Walkover.
       </small>
     </div>
 

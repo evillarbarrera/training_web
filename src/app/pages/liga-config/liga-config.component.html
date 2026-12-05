@@ -183,6 +183,13 @@
             <input type="number" [(ngModel)]="reglas.puntos_derrota_wo" class="point-input" />
             <small>Puntos penalización WO</small>
           </div>
+
+          <div class="point-card alert-wo">
+            <div class="badge-icon wo">2xWO</div>
+            <label>Doble WO / No Jugado</label>
+            <input type="number" [(ngModel)]="reglas.puntos_doble_wo" class="point-input" />
+            <small>Puntos para cada pareja si no se jugó</small>
+          </div>
         </div>
 
         <hr class="divider" />
