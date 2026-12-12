@@ -1421,7 +1421,7 @@
             <div class="bracket-column" *ngIf="playoffsRounds.playin.length > 0">
               <div class="column-header-pill previa" style="background: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; display: flex; justify-content: space-between; align-items: center;">
                 <div>
-                  <span>🔥 Dieciseisavos de Final</span>
+                  <span>{{ esPlayoffsEspecialCliente ? '🔥 1ra Ronda (9°–16°)' : esPlayoffsEspecialCliente14 ? '🔥 Previa 1 (11°–14°)' : '🔥 Dieciseisavos de Final' }}</span>
                   <small style="display:block;">{{ playoffsRounds.playin.length }} partido{{ playoffsRounds.playin.length > 1 ? 's' : '' }}</small>
                 </div>
                 <button *ngIf="tienePlayoffs && !modoSimulacionPlayoffs" type="button" (click)="programarFasePlayoff('Dieciseisavos de Final', playoffsRounds.playin)" style="background:#6b21a8; color:#fff; border:none; border-radius:7px; padding:4px 8px; font-size:0.7rem; font-weight:800; cursor:pointer;" title="Definir días, horario y cancha para Dieciseisavos de Final">
@@ -1431,7 +1431,7 @@
               <div class="column-matches-stack">
                 <div *ngFor="let m of playoffsRounds.playin" class="bracket-match-node">
                   <div class="match-mini-meta">
-                    <span class="badge-tag" style="background: #f3e8ff; color: #6b21a8;">16avos</span>
+                    <span class="badge-tag" style="background: #f3e8ff; color: #6b21a8;">{{ esPlayoffsEspecialCliente ? '1ra Ronda' : esPlayoffsEspecialCliente14 ? 'Previa 1' : '16avos' }}</span>
                     <span *ngIf="m.cancha_nombre" class="court-tag">📍 {{ m.cancha_nombre }}</span>
                     <span *ngIf="m.fecha_hora" class="time-tag">⏰ {{ m.fecha_hora | date:'dd/MM HH:mm' }}</span>
                   </div>
@@ -1464,7 +1464,7 @@
             <div class="bracket-column" *ngIf="playoffsRounds.octavos.length > 0">
               <div class="column-header-pill previa" style="display: flex; justify-content: space-between; align-items: center;">
                 <div>
-                  <span>1️⃣ Octavos / Previa</span>
+                  <span>{{ esPlayoffsEspecialCliente ? '1️⃣ 2da Ronda (Clasif. 4tos)' : esPlayoffsEspecialCliente14 ? '1️⃣ Previa 2 (Clasif. 4tos)' : '1️⃣ Octavos / Previa' }}</span>
                   <small style="display:block;">{{ playoffsRounds.octavos.length }} partidos</small>
                 </div>
                 <button *ngIf="tienePlayoffs && !modoSimulacionPlayoffs" type="button" (click)="programarFasePlayoff('Octavos de Final', playoffsRounds.octavos)" style="background:#0f172a; color:#ccff00; border:none; border-radius:7px; padding:4px 8px; font-size:0.7rem; font-weight:800; cursor:pointer;" title="Definir días, horario y cancha para Octavos / Previa">
@@ -1474,7 +1474,7 @@
               <div class="column-matches-stack">
                 <div *ngFor="let m of playoffsRounds.octavos" class="bracket-match-node">
                   <div class="match-mini-meta">
-                    <span class="badge-tag">Octavos</span>
+                    <span class="badge-tag">{{ esPlayoffsEspecialCliente ? '2da Ronda' : esPlayoffsEspecialCliente14 ? 'Previa 2' : 'Octavos' }}</span>
                     <span *ngIf="m.cancha_nombre" class="court-tag">📍 {{ m.cancha_nombre }}</span>
                     <span *ngIf="m.fecha_hora" class="time-tag">⏰ {{ m.fecha_hora | date:'dd/MM HH:mm' }}</span>
                   </div>

@@ -40,7 +40,7 @@ export class LigaConfigComponent implements OnInit {
     puntos_derrota_jugada: 1,
     puntos_derrota_wo: 0,
     puntos_doble_wo: 1,
-    criterios_desempate: ['puntos', 'dif_sets', 'dif_games', 'enfrentamiento_directo', 'games_favor'],
+    criterios_desempate: ['puntos', 'dif_sets', 'dif_games', 'games_favor'],
     puntos_ranking_participacion: 50,
     puntos_ranking_primer_lugar: 500,
     puntos_ranking_segundo_lugar: 300,
@@ -154,7 +154,9 @@ export class LigaConfigComponent implements OnInit {
               puntos_derrota_jugada: Number(r.puntos_derrota_jugada ?? 1),
               puntos_derrota_wo: Number(r.puntos_derrota_wo ?? 0),
               puntos_doble_wo: Number(r.puntos_doble_wo ?? 1),
-              criterios_desempate: Array.isArray(r.criterios_desempate) ? r.criterios_desempate : ['puntos', 'dif_sets', 'dif_games', 'enfrentamiento_directo', 'games_favor'],
+              criterios_desempate: Array.isArray(r.criterios_desempate)
+                ? r.criterios_desempate.filter((c: string) => c !== 'enfrentamiento_directo')
+                : ['puntos', 'dif_sets', 'dif_games', 'games_favor'],
               puntos_ranking_participacion: Number(r.puntos_ranking_participacion ?? 50),
               puntos_ranking_primer_lugar: Number(r.puntos_ranking_primer_lugar ?? 500),
               puntos_ranking_segundo_lugar: Number(r.puntos_ranking_segundo_lugar ?? 300),

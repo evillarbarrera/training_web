@@ -685,6 +685,19 @@ export class LigaViewComponent implements OnInit {
     return !!(this.categoriaActual?.playoffs && this.categoriaActual.playoffs.length > 0);
   }
 
+  get esPlayoffsEspecialCliente(): boolean {
+    const r = this.playoffsRounds;
+    return r.playin.length === 4 && r.octavos.length === 4 && r.cuartos.length === 4 &&
+      (r.playin.some((m: any) => m.meta_playoff?.fmt === 'ec') ||
+       r.octavos.every((m: any) => !!m.meta_playoff?.seed1_is_bye));
+  }
+
+  get esPlayoffsEspecialCliente14(): boolean {
+    const r = this.playoffsRounds;
+    return r.playin.length === 2 && r.octavos.length === 4 && r.cuartos.length === 4 &&
+      r.playin.some((m: any) => m.meta_playoff?.fmt === 'ec14');
+  }
+
   calcularDirectosOptimos(n: number): number {
     // Estándar Oficial FIP (potencia de 2 más cercana):
     // - Si N <= 2: 0 (Final)
@@ -738,6 +751,12 @@ export class LigaViewComponent implements OnInit {
 
       // Opciones directas para adaptar el cuadro eliminatorio
       if (totalCat >= 16) {
+        options.push({ value: -164, label: '⭐ Especial Cliente 5ta (16 parejas: 1°-4° a 4tos · 5°-8° a 2da Ronda · 9°-16° 1ra Ronda)' });
+      }
+      if (totalCat >= 14) {
+        options.push({ value: -144, label: '⭐ Especial Cliente 4ta (14 parejas: 1°-4° a 4tos · 5°-10° a Previa 2 · 11°-14° Previa 1)' });
+      }
+      if (totalCat >= 16) {
         options.push({ value: -160, label: '⚡ Octavos completos sin previa (Top 16 clasifican — 8 partidos)' });
       }
       if (totalCat >= 12) {
@@ -756,6 +775,12 @@ export class LigaViewComponent implements OnInit {
 
       if (fip > 0) {
         options.push({ value: fip, label: `👑 Primeros ${fip} directo a 4tos (${fip} BYE)` });
+      }
+      if (totalCat >= 16) {
+        options.push({ value: -164, label: '⭐ Especial Cliente 5ta (16 parejas: 1°-4° a 4tos · 5°-8° a 2da Ronda · 9°-16° 1ra Ronda)' });
+      }
+      if (totalCat >= 14) {
+        options.push({ value: -144, label: '⭐ Especial Cliente 4ta (14 parejas: 1°-4° a 4tos · 5°-10° a Previa 2 · 11°-14° Previa 1)' });
       }
       if (n !== 16 && totalCat >= 16) {
         options.push({ value: -160, label: '⚡ Octavos completos (Top 16 clasifican — 8 partidos)' });
@@ -831,7 +856,13 @@ export class LigaViewComponent implements OnInit {
 
   onSimDirectosChange(): void {
     const val = +this.simDirectosCuartos;
-    if (val === -160) {
+    if (val === -164) {
+      this.simTotalClasifican = 16;
+      this.simDirectosCuartos = -164;
+    } else if (val === -144) {
+      this.simTotalClasifican = 14;
+      this.simDirectosCuartos = -144;
+    } else if (val === -160) {
       this.simTotalClasifican = 16;
       this.simDirectosCuartos = -1;
     } else if (val === -124) {
@@ -883,6 +914,298 @@ export class LigaViewComponent implements OnInit {
 
     const simMatches: any[] = [];
     let targetFase = '4tos';
+
+    if (directos === -164) {
+      // ==========================================
+      // FORMATO ESPECIAL CLIENTE (16 parejas escalonado)
+      // 1ra Ronda (9° al 16°): P1(9v16), P2(10v15), P3(11v14), P4(12v13)
+      // 2da Ronda (5° al 8° vs ganadores 1ra ronda): P5(5vG4), P6(6vG3), P7(7vG2), P8(8vG1)
+      // Cuartos (1° al 4° vs ganadores 2da ronda): Q1(1vG8), Q2(4vG5), Q3(3vG6), Q4(2vG7)
+      // Semifinales y Final
+      // ==========================================
+      n = Math.min(total, 16);
+      targetFase = '4tos';
+      const top16 = list.slice(0, n).map((p: any, idx: number) => {
+        const rawName = p.nombre_pareja || `${p.p1_nombre || p.nombre_externo1 || 'J1'} / ${p.p2_nombre || p.nombre_externo2 || 'J2'}`;
+        return {
+          id: p.id || p.pareja_id || (idx + 1),
+          seed: idx + 1,
+          rawName,
+          nombre: `${idx + 1}º ${rawName}`,
+          puntos: p.puntos
+        };
+      });
+      const eliminadasEC = list.slice(n).map((p: any, idx: number) => ({
+        seed: n + idx + 1,
+        nombre: p.nombre_pareja || 'Pareja'
+      }));
+      const getSeed = (seedNum: number) => top16[seedNum - 1] || { id: null, seed: seedNum, nombre: `${seedNum}º Por definir` };
+
+      // Primera Ronda: eliminación directa (9° al 16°)
+      const r1Config: { code: string; pNum: number; sA: number; sB: number; nextCode: string }[] = [
+        { code: 'PI1', pNum: 1, sA: 9,  sB: 16, nextCode: 'PREV4' },
+        { code: 'PI2', pNum: 2, sA: 10, sB: 15, nextCode: 'PREV3' },
+        { code: 'PI3', pNum: 3, sA: 11, sB: 14, nextCode: 'PREV2' },
+        { code: 'PI4', pNum: 4, sA: 12, sB: 13, nextCode: 'PREV1' },
+      ];
+
+      r1Config.forEach(cfg => {
+        const tA = getSeed(cfg.sA);
+        const tB = getSeed(cfg.sB);
+        simMatches.push({
+          es_simulacion: true,
+          ronda_playoff: 'Dieciseisavos de Final',
+          pareja1_id: tA.id,
+          pareja2_id: tB.id,
+          pareja1_nombre: tA.nombre,
+          pareja2_nombre: tB.nombre,
+          meta_playoff: {
+            bracket_code: cfg.code,
+            next_bracket: cfg.nextCode,
+            next_slot: 2,
+            seed1_label: tA.nombre,
+            seed2_label: tB.nombre,
+            fmt: 'ec'
+          }
+        });
+      });
+
+      // Segunda Ronda: clasificación a cuartos (5° al 8° vs ganadores 1ra ronda)
+      const r2Config: { code: string; pNum: number; seed: number; fromP: number; fromMatchup: string; nextQ: string }[] = [
+        { code: 'PREV1', pNum: 5, seed: 5, fromP: 4, fromMatchup: '12º vs 13º', nextQ: 'Q2' },
+        { code: 'PREV2', pNum: 6, seed: 6, fromP: 3, fromMatchup: '11º vs 14º', nextQ: 'Q3' },
+        { code: 'PREV3', pNum: 7, seed: 7, fromP: 2, fromMatchup: '10º vs 15º', nextQ: 'Q4' },
+        { code: 'PREV4', pNum: 8, seed: 8, fromP: 1, fromMatchup: '9º vs 16º',  nextQ: 'Q1' },
+      ];
+
+      r2Config.forEach(cfg => {
+        const t = getSeed(cfg.seed);
+        const rivalLabel = `Ganador P${cfg.fromP} (${cfg.fromMatchup})`;
+        simMatches.push({
+          es_simulacion: true,
+          ronda_playoff: 'Octavos de Final',
+          pareja1_id: t.id,
+          pareja2_id: null,
+          pareja1_nombre: t.nombre,
+          pareja2_nombre: rivalLabel,
+          meta_playoff: {
+            bracket_code: cfg.code,
+            next_bracket: cfg.nextQ,
+            next_slot: 2,
+            seed1_label: t.nombre,
+            seed2_label: rivalLabel,
+            seed1_is_bye: true,
+            fmt: 'ec'
+          }
+        });
+      });
+
+      // Cuartos de Final (1° al 4° vs ganadores 2da ronda)
+      const qConfig: { code: string; seed: number; fromP: number; fromSeed: number; nextS: string; nextSlot: number }[] = [
+        { code: 'Q1', seed: 1, fromP: 8, fromSeed: 8, nextS: 'S1', nextSlot: 1 },
+        { code: 'Q2', seed: 4, fromP: 5, fromSeed: 5, nextS: 'S1', nextSlot: 2 },
+        { code: 'Q3', seed: 3, fromP: 6, fromSeed: 6, nextS: 'S2', nextSlot: 1 },
+        { code: 'Q4', seed: 2, fromP: 7, fromSeed: 7, nextS: 'S2', nextSlot: 2 },
+      ];
+
+      qConfig.forEach(cfg => {
+        const t = getSeed(cfg.seed);
+        const rivalLabel = `Ganador P${cfg.fromP} (${cfg.fromSeed}º vs G.P${9 - cfg.fromP})`;
+        simMatches.push({
+          es_simulacion: true,
+          ronda_playoff: 'Cuartos de Final',
+          pareja1_id: t.id,
+          pareja2_id: null,
+          pareja1_nombre: t.nombre,
+          pareja2_nombre: rivalLabel,
+          meta_playoff: {
+            bracket_code: cfg.code,
+            next_bracket: cfg.nextS,
+            next_slot: cfg.nextSlot,
+            seed1_label: t.nombre,
+            seed2_label: rivalLabel,
+            seed1_is_bye: true,
+            fmt: 'ec'
+          }
+        });
+      });
+
+      // Semifinales y Final
+      simMatches.push(
+        {
+          es_simulacion: true,
+          ronda_playoff: 'Semifinales',
+          pareja1_id: null,
+          pareja2_id: null,
+          pareja1_nombre: 'Ganador Cuartos 1 (Q1)',
+          pareja2_nombre: 'Ganador Cuartos 2 (Q2)',
+          meta_playoff: { bracket_code: 'S1', next_bracket: 'F1', next_slot: 1, seed1_label: 'Ganador Cuartos 1 (Q1)', seed2_label: 'Ganador Cuartos 2 (Q2)', fmt: 'ec' }
+        },
+        {
+          es_simulacion: true,
+          ronda_playoff: 'Semifinales',
+          pareja1_id: null,
+          pareja2_id: null,
+          pareja1_nombre: 'Ganador Cuartos 3 (Q3)',
+          pareja2_nombre: 'Ganador Cuartos 4 (Q4)',
+          meta_playoff: { bracket_code: 'S2', next_bracket: 'F1', next_slot: 2, seed1_label: 'Ganador Cuartos 3 (Q3)', seed2_label: 'Ganador Cuartos 4 (Q4)', fmt: 'ec' }
+        },
+        {
+          es_simulacion: true,
+          ronda_playoff: 'Final',
+          pareja1_id: null,
+          pareja2_id: null,
+          pareja1_nombre: 'Ganador Semifinal 1',
+          pareja2_nombre: 'Ganador Semifinal 2',
+          meta_playoff: { bracket_code: 'F1', seed1_label: 'Ganador Semifinal 1', seed2_label: 'Ganador Semifinal 2', fmt: 'ec' }
+        }
+      );
+
+      return { n, directos: -164, targetFase, matches: simMatches, eliminadas: eliminadasEC };
+    }
+
+    if (directos === -144) {
+      // ==========================================
+      // FORMATO ESPECIAL CLIENTE 4TA (14 parejas escalonado)
+      // Previa 1 (11° al 14°): Partido B (12° vs 13°), Partido A (11° vs 14°)
+      // Previa 2 (5° al 10°): F (8° vs 9°), C (5° vs G.B), E (7° vs 10°), D (6° vs G.A)
+      // Cuartos (1° al 4°): CF1 (1° vs G.F), CF2 (4° vs G.C), CF3 (2° vs G.E), CF4 (3° vs G.D)
+      // Semifinales (CF1 vs CF2, CF3 vs CF4) y Gran Final
+      // ==========================================
+      n = Math.min(total, 14);
+      targetFase = '4tos';
+      const top14 = list.slice(0, n).map((p: any, idx: number) => {
+        const rawName = p.nombre_pareja || `${p.p1_nombre || p.nombre_externo1 || 'J1'} / ${p.p2_nombre || p.nombre_externo2 || 'J2'}`;
+        return {
+          id: p.id || p.pareja_id || (idx + 1),
+          seed: idx + 1,
+          rawName,
+          nombre: `${idx + 1}º ${rawName}`,
+          puntos: p.puntos
+        };
+      });
+      const eliminadasEC14 = list.slice(n).map((p: any, idx: number) => ({
+        seed: n + idx + 1,
+        nombre: p.nombre_pareja || 'Pareja'
+      }));
+      const getSeed = (seedNum: number) => top14[seedNum - 1] || { id: null, seed: seedNum, nombre: `${seedNum}º Por definir` };
+
+      // Previa 1: Partido B (12° vs 13°) y Partido A (11° vs 14°)
+      const r1Config: { code: string; label: string; sA: number; sB: number; nextCode: string }[] = [
+        { code: 'PI2', label: 'B', sA: 12, sB: 13, nextCode: 'PREV1' },
+        { code: 'PI1', label: 'A', sA: 11, sB: 14, nextCode: 'PREV2' },
+      ];
+      r1Config.forEach(cfg => {
+        const tA = getSeed(cfg.sA);
+        const tB = getSeed(cfg.sB);
+        simMatches.push({
+          es_simulacion: true,
+          ronda_playoff: 'Dieciseisavos de Final',
+          pareja1_id: tA.id,
+          pareja2_id: tB.id,
+          pareja1_nombre: tA.nombre,
+          pareja2_nombre: tB.nombre,
+          meta_playoff: {
+            bracket_code: cfg.code,
+            next_bracket: cfg.nextCode,
+            next_slot: 2,
+            seed1_label: tA.nombre,
+            seed2_label: tB.nombre,
+            fmt: 'ec14'
+          }
+        });
+      });
+
+      // Previa 2: F (8° vs 9°), C (5° vs G.B), E (7° vs 10°), D (6° vs G.A)
+      const r2Config: { code: string; label: string; s1: number; s2: number | null; rivalLabel?: string; bye1: boolean; nextQ: string }[] = [
+        { code: 'PREV4', label: 'F', s1: 8, s2: 9,    bye1: false, nextQ: 'Q1' },
+        { code: 'PREV1', label: 'C', s1: 5, s2: null, rivalLabel: 'Ganador B (12º vs 13º)', bye1: true, nextQ: 'Q2' },
+        { code: 'PREV3', label: 'E', s1: 7, s2: 10,   bye1: false, nextQ: 'Q3' },
+        { code: 'PREV2', label: 'D', s1: 6, s2: null, rivalLabel: 'Ganador A (11º vs 14º)', bye1: true, nextQ: 'Q4' },
+      ];
+      r2Config.forEach(cfg => {
+        const t1 = getSeed(cfg.s1);
+        const t2 = cfg.s2 ? getSeed(cfg.s2) : { id: null, nombre: cfg.rivalLabel || 'Por definir' };
+        simMatches.push({
+          es_simulacion: true,
+          ronda_playoff: 'Octavos de Final',
+          pareja1_id: t1.id,
+          pareja2_id: t2.id,
+          pareja1_nombre: t1.nombre,
+          pareja2_nombre: t2.nombre,
+          meta_playoff: {
+            bracket_code: cfg.code,
+            next_bracket: cfg.nextQ,
+            next_slot: 2,
+            seed1_label: t1.nombre,
+            seed2_label: t2.nombre,
+            seed1_is_bye: cfg.bye1,
+            fmt: 'ec14'
+          }
+        });
+      });
+
+      // Cuartos de Final: CF1 (1° vs G.F), CF2 (4° vs G.C), CF3 (2° vs G.E), CF4 (3° vs G.D)
+      const qConfig: { code: string; seed: number; rival: string; nextS: string; nextSlot: number }[] = [
+        { code: 'Q1', seed: 1, rival: 'Ganador F (8º vs 9º)',  nextS: 'S1', nextSlot: 1 },
+        { code: 'Q2', seed: 4, rival: 'Ganador C (5º vs G.B)', nextS: 'S1', nextSlot: 2 },
+        { code: 'Q3', seed: 2, rival: 'Ganador E (7º vs 10º)', nextS: 'S2', nextSlot: 1 },
+        { code: 'Q4', seed: 3, rival: 'Ganador D (6º vs G.A)', nextS: 'S2', nextSlot: 2 },
+      ];
+      qConfig.forEach(cfg => {
+        const t = getSeed(cfg.seed);
+        simMatches.push({
+          es_simulacion: true,
+          ronda_playoff: 'Cuartos de Final',
+          pareja1_id: t.id,
+          pareja2_id: null,
+          pareja1_nombre: t.nombre,
+          pareja2_nombre: cfg.rival,
+          meta_playoff: {
+            bracket_code: cfg.code,
+            next_bracket: cfg.nextS,
+            next_slot: cfg.nextSlot,
+            seed1_label: t.nombre,
+            seed2_label: cfg.rival,
+            seed1_is_bye: true,
+            fmt: 'ec14'
+          }
+        });
+      });
+
+      // Semifinales y Gran Final
+      simMatches.push(
+        {
+          es_simulacion: true,
+          ronda_playoff: 'Semifinales',
+          pareja1_id: null,
+          pareja2_id: null,
+          pareja1_nombre: 'Ganador CF1',
+          pareja2_nombre: 'Ganador CF2',
+          meta_playoff: { bracket_code: 'S1', next_bracket: 'F1', next_slot: 1, seed1_label: 'Ganador CF1', seed2_label: 'Ganador CF2', fmt: 'ec14' }
+        },
+        {
+          es_simulacion: true,
+          ronda_playoff: 'Semifinales',
+          pareja1_id: null,
+          pareja2_id: null,
+          pareja1_nombre: 'Ganador CF3',
+          pareja2_nombre: 'Ganador CF4',
+          meta_playoff: { bracket_code: 'S2', next_bracket: 'F1', next_slot: 2, seed1_label: 'Ganador CF3', seed2_label: 'Ganador CF4', fmt: 'ec14' }
+        },
+        {
+          es_simulacion: true,
+          ronda_playoff: 'Final',
+          pareja1_id: null,
+          pareja2_id: null,
+          pareja1_nombre: 'Ganador Semifinal 1',
+          pareja2_nombre: 'Ganador Semifinal 2',
+          meta_playoff: { bracket_code: 'F1', seed1_label: 'Ganador Semifinal 1', seed2_label: 'Ganador Semifinal 2', fmt: 'ec14' }
+        }
+      );
+
+      return { n, directos: -144, targetFase, matches: simMatches, eliminadas: eliminadasEC14 };
+    }
 
     if (n > 16) {
       // ==========================================
@@ -1639,8 +1962,14 @@ export class LigaViewComponent implements OnInit {
           </div>
         `;
 
+        const isEspecialCliente = est.directos === -164;
+        const isEspecialCliente14 = est.directos === -144;
         let badgeDirectos = 'Cuadro Directo';
-        if (est.directos > 0) {
+        if (isEspecialCliente) {
+          badgeDirectos = '⭐ Especial Cliente 5ta · 1°-4° a 4tos · 5°-8° a 2da Ronda · 9°-16° 1ra Ronda';
+        } else if (isEspecialCliente14) {
+          badgeDirectos = '⭐ Especial Cliente 4ta · 1°-4° a 4tos · 5°-10° a Previa 2 · 11°-14° Previa 1';
+        } else if (est.directos > 0) {
           const destFase = est.targetFase || 'siguiente fase';
           if (est.n > 16) {
             badgeDirectos = `${est.directos} BYE a ${destFase} · ${playInMatches.length} en 16avos`;
@@ -1676,23 +2005,62 @@ export class LigaViewComponent implements OnInit {
           `<div style="font-weight:800; font-size:0.7rem; color:${color}; text-transform:uppercase; letter-spacing:0.04em; margin:10px 0 5px; display:flex; align-items:center; gap:6px;">${title}</div>`;
 
         if (playInMatches.length > 0) {
-          html += sectionHeader(`🔥 Dieciseisavos de Final (${playInMatches.length})`, '#7c3aed');
+          html += sectionHeader(
+            isEspecialCliente
+              ? `🔥 Primera Ronda — Eliminación Directa (9° al 16°)`
+              : isEspecialCliente14
+                ? `🔥 Previa 1 — Primera Ronda Previa (11° al 14°)`
+                : `🔥 Dieciseisavos de Final (${playInMatches.length})`,
+            '#7c3aed'
+          );
           playInMatches.forEach(({ m, idx }, i) => {
-            html += rowMatch(`16avos #${i + 1}`, m, idx, m.meta_playoff?.next_bracket || 'Oct');
+            const labelR1 = isEspecialCliente
+              ? `P${i + 1}`
+              : isEspecialCliente14
+                ? (i === 0 ? 'Part. B' : 'Part. A')
+                : `16avos #${i + 1}`;
+            const destR1 = isEspecialCliente
+              ? `P${8 - i}`
+              : isEspecialCliente14
+                ? (i === 0 ? 'Part. C' : 'Part. D')
+                : (m.meta_playoff?.next_bracket || 'Oct');
+            html += rowMatch(labelR1, m, idx, destR1);
           });
         }
 
         if (octavosMatches.length > 0) {
-          html += sectionHeader(`⚡ Octavos de Final (${octavosMatches.length})`, '#334155');
+          html += sectionHeader(
+            isEspecialCliente
+              ? `⚡ Segunda Ronda — Clasificación a Cuartos (5° al 8°)`
+              : isEspecialCliente14
+                ? `⚡ Previa 2 — Segunda Ronda Previa (5° al 10°)`
+                : `⚡ Octavos de Final (${octavosMatches.length})`,
+            '#334155'
+          );
+          const ec14Labels = ['Part. F', 'Part. C', 'Part. E', 'Part. D'];
+          const ec14Dests = ['CF1', 'CF2', 'CF3', 'CF4'];
           octavosMatches.forEach(({ m, idx }, i) => {
-            html += rowMatch(`Oct #${i + 1}`, m, idx, m.meta_playoff?.next_bracket || '4tos');
+            const labelR2 = isEspecialCliente
+              ? `P${i + 5}`
+              : isEspecialCliente14
+                ? (ec14Labels[i] || `Prev ${i + 1}`)
+                : `Oct #${i + 1}`;
+            const destR2 = isEspecialCliente14
+              ? (ec14Dests[i] || '4tos')
+              : (m.meta_playoff?.next_bracket || '4tos');
+            html += rowMatch(labelR2, m, idx, destR2);
           });
         }
 
         if (cuartosMatches.length > 0) {
-          html += sectionHeader(`👑 Cuartos de Final (${cuartosMatches.length})`, '#b45309');
+          html += sectionHeader(
+            (isEspecialCliente || isEspecialCliente14)
+              ? `👑 Cuartos de Final (Ingresan 1° al 4°)`
+              : `👑 Cuartos de Final (${cuartosMatches.length})`,
+            '#b45309'
+          );
           cuartosMatches.forEach(({ m, idx }, i) => {
-            html += rowMatch(`4tos Q${i + 1}`, m, idx, m.meta_playoff?.next_bracket || 'Semis');
+            html += rowMatch(isEspecialCliente14 ? `CF${i + 1}` : `4tos Q${i + 1}`, m, idx, m.meta_playoff?.next_bracket || 'Semis');
           });
         }
 
@@ -1755,15 +2123,26 @@ export class LigaViewComponent implements OnInit {
 
       const construirFasesProgramacionHtml = (reqClasificados: number, reqDirectos: number): string => {
         const est = this.generarEstructuraPlayoffs(list, reqClasificados, reqDirectos);
+        const isEC = est.directos === -164;
+        const isEC14 = est.directos === -144;
         const fasesActivas: { ronda: string; label: string }[] = [];
         if (est.matches.some(m => m.ronda_playoff === 'Dieciseisavos de Final' || m.ronda_playoff === 'Repechaje (Play-In)')) {
-          fasesActivas.push({ ronda: 'Dieciseisavos de Final', label: '🔥 Dieciseisavos' });
+          fasesActivas.push({
+            ronda: 'Dieciseisavos de Final',
+            label: isEC ? '🔥 1ra Ronda (9°–16°)' : isEC14 ? '🔥 Previa 1 (11°–14°)' : '🔥 Dieciseisavos'
+          });
         }
         if (est.matches.some(m => m.ronda_playoff === 'Octavos de Final')) {
-          fasesActivas.push({ ronda: 'Octavos de Final', label: '1️⃣ Octavos / Previa' });
+          fasesActivas.push({
+            ronda: 'Octavos de Final',
+            label: isEC ? '1️⃣ 2da Ronda (Clasif. 4tos)' : isEC14 ? '1️⃣ Previa 2 (5°–10°)' : '1️⃣ Octavos / Previa'
+          });
         }
         if (est.matches.some(m => m.ronda_playoff === 'Cuartos de Final')) {
-          fasesActivas.push({ ronda: 'Cuartos de Final', label: '2️⃣ Cuartos de Final' });
+          fasesActivas.push({
+            ronda: 'Cuartos de Final',
+            label: (isEC || isEC14) ? '2️⃣ Cuartos (1°–4°)' : '2️⃣ Cuartos de Final'
+          });
         }
         if (est.matches.some(m => m.ronda_playoff === 'Semifinales')) {
           fasesActivas.push({ ronda: 'Semifinales', label: '3️⃣ Semifinales' });
@@ -1914,12 +2293,23 @@ export class LigaViewComponent implements OnInit {
 
           const actualizarVistaPrevia = (autoAdjustDirectos: boolean = false) => {
             if (!selTotal || !selDirectos || !previewBox) return;
-            const tVal = selTotal.value === '999' ? totalParejas : parseInt(selTotal.value, 10);
+            let tVal = selTotal.value === '999' ? totalParejas : parseInt(selTotal.value, 10);
             if (autoAdjustDirectos) {
               selDirectos.innerHTML = construirOpcionesDirectosHtml(tVal, -1);
               selDirectos.value = '-1';
             }
             const dVal = parseInt(selDirectos.value, 10);
+            if (dVal === -164) {
+              if (totalParejas > 16) {
+                selTotal.value = '16';
+              }
+              tVal = Math.min(totalParejas, 16);
+            } else if (dVal === -144) {
+              if (totalParejas > 14) {
+                selTotal.value = '14';
+              }
+              tVal = Math.min(totalParejas, 14);
+            }
             reconstruirEditableMatches(tVal, dVal);
             previewBox.innerHTML = construirSimulacionHtml();
             if (fasesListBox) {
